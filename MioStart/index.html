@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MioStart 澪起始页</title>
+<style>
+  /* ============ 基础 ============ */
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:#fff;background:#0d1117;
+    -webkit-tap-highlight-color:transparent;
+  }
+  :root{--u:56px;--gap:8px;--accent:#4da3ff}
+  @media (max-width:820px){:root{--u:44px;--gap:6px}}
+  @media (max-width:420px){:root{--u:38px;--gap:5px}}
+
+  button{font-family:inherit}
+  svg{display:block}
+
+  /* ============ 背景 ============ */
+  #bg{
+    position:fixed;inset:0;z-index:0;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    background-size:cover;background-position:center;
+    transform:scale(1.07);
+    transition:filter .35s ease;
+  }
+  #dark{position:fixed;inset:0;z-index:1;background:#000;opacity:.35;transition:opacity .35s ease}
+
+  /* ============ 页面容器 ============ */
+  .page{
+    position:fixed;inset:0;z-index:2;
+    display:flex;flex-direction:column;
+    transition:opacity .4s ease,transform .4s ease;
+  }
+  .page.hidden{opacity:0;pointer-events:none}
+
+  /* ============ 搜索页 ============ */
+  #searchPage{align-items:center;justify-content:center;gap:40px;padding:24px}
+  #searchPage.hidden{transform:scale(.96)}
+
+  .clock{text-align:center;cursor:pointer;user-select:none;transition:transform .25s ease}
+  .clock:hover{transform:scale(1.03)}
+  .clock:active{transform:scale(.98)}
+  .clock-time{
+    font-size:clamp(54px,11vw,116px);font-weight:200;line-height:1;
+    letter-spacing:2px;font-variant-numeric:tabular-nums;
+    text-shadow:0 4px 30px rgba(0,0,0,.5);
+  }
+  .clock-date{
+    margin-top:12px;font-size:clamp(13px,2vw,17px);opacity:.85;
+    letter-spacing:1px;text-shadow:0 2px 12px rgba(0,0,0,.6);
+  }
+
+  /* ============ 主搜索框：半透明玻璃拟态 ============ */
+  .search-box{
+    position:relative;display:flex;align-items:center;
+    width:min(680px,92vw);height:58px;padding:0 6px;
+    background:rgba(255,255,255,.10);
+    -webkit-backdrop-filter:blur(28px) saturate(180%);
+    backdrop-filter:blur(28px) saturate(180%);
+    border:1px solid rgba(255,255,255,.20);
+    border-radius:29px;
+    box-shadow:
+      0 8px 32px rgba(0,0,0,.32),
+      inset 0 1px 0 rgba(255,255,255,.18),
+      inset 0 -1px 0 rgba(0,0,0,.08);
+    transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .25s ease;
+  }
+  .search-box:hover{
+    background:rgba(255,255,255,.13);
+    border-color:rgba(255,255,255,.26);
+  }
+  .search-box:focus-within{
+    background:rgba(255,255,255,.16);
+    border-color:rgba(255,255,255,.34);
+    box-shadow:
+      0 14px 50px rgba(0,0,0,.45),
+      0 0 0 3px rgba(77,163,255,.18),
+      inset 0 1px 0 rgba(255,255,255,.22);
+    transform:translateY(-1px);
+  }
+
+  .engine-btn{
+    display:flex;align-items:center;gap:5px;
+    height:44px;padding:0 8px 0 6px;border:none;border-radius:22px;
+    background:transparent;cursor:pointer;color:rgba(255,255,255,.7);flex-shrink:0;
+    transition:background .2s,color .2s;
+  }
+  .engine-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+  .engine-btn .caret{opacity:.6}
+  .e-ico{
+    width:28px;height:28px;border-radius:9px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.25);
+    transition:background .25s;
+  }
+
+  #searchInput{
+    flex:1;min-width:0;height:100%;border:none;outline:none;
+    background:transparent;font-size:16px;color:#fff;
+    caret-color:var(--accent);
+  }
+  #searchInput::placeholder{color:rgba(255,255,255,.5)}
+
+  .search-submit{
+    width:46px;height:46px;flex-shrink:0;border:none;border-radius:23px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.14);
+    color:#fff;cursor:pointer;
+    border:1px solid rgba(255,255,255,.14);
+    transition:background .2s,transform .12s,box-shadow .2s;
+  }
+  .search-submit:hover{
+    background:rgba(255,255,255,.26);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .search-submit:active{transform:scale(.92)}
+
+  .hint{
+    font-size:12px;opacity:.55;letter-spacing:.5px;text-align:center;
+    text-shadow:0 1px 8px rgba(0,0,0,.6);
+  }
+  @media(max-width:520px){.hint{display:none}}
+
+  /* 引擎下拉菜单 */
+  .engine-menu{
+    position:absolute;top:calc(100% + 10px);left:0;
+    min-width:270px;padding:6px;
+    background:rgba(28,28,32,.94);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;
+    box-shadow:0 16px 50px rgba(0,0,0,.5);
+    display:none;z-index:50;
+  }
+  .engine-menu.open{display:block;animation:pop .16s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+  .engine-item{
+    display:flex;align-items:center;gap:9px;
+    padding:8px 10px;border-radius:9px;cursor:pointer;
+    font-size:14px;color:#fff;position:relative;
+  }
+  .engine-item:hover{background:rgba(255,255,255,.1)}
+  .engine-item.active{background:rgba(255,255,255,.16)}
+  .engine-item .e-ico{width:24px;height:24px;border-radius:7px;font-size:12px;box-shadow:none}
+  .e-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .e-kbd{font-size:11px;opacity:.4;font-variant-numeric:tabular-nums;flex-shrink:0}
+  .e-del{
+    width:22px;height:22px;flex-shrink:0;border:none;border-radius:6px;
+    background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:11px;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+    opacity:0;visibility:hidden;
+    transition:opacity .15s,background .15s;
+  }
+  .engine-item:hover .e-del{opacity:.8;visibility:visible}
+  .e-del:hover{background:rgba(255,60,60,.6);opacity:1 !important}
+  @media (hover: none){.e-del{opacity:.5;visibility:visible}}
+
+  .engine-add{
+    display:flex;align-items:center;gap:8px;
+    padding:9px 10px;margin-top:4px;border-radius:9px;cursor:pointer;
+    font-size:13px;color:var(--accent);
+    border-top:1px solid rgba(255,255,255,.1);
+  }
+  .engine-add:hover{background:rgba(255,255,255,.08)}
+
+  /* ============ 磁贴页 ============ */
+  #tilePage{z-index:3}
+  #tilePage.hidden{transform:translateY(24px) scale(.985)}
+
+  #tileGrid{
+    position:absolute;inset:0;
+    overflow-y:hidden;
+    overflow-x:auto;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,255,255,.18) transparent;
+  }
+  #tileGrid::-webkit-scrollbar{height:5px;width:0}
+  #tileGrid::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.18);
+    border-radius:3px;
+  }
+  #tileGrid::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.32)}
+  #tileGrid::-webkit-scrollbar-track{background:transparent}
+
+  #tileInner{
+    position:relative;
+    width:100%;
+    height:100%;
+  }
+
+  .tile{
+    position:absolute;
+    overflow:hidden;
+    background:var(--c,#0078d4);
+    border-radius:5px;
+    display:flex;flex-direction:column;
+    padding:9px;
+    cursor:pointer;color:#fff;
+    transition:filter .18s ease;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+  .tile:hover{filter:brightness(1.16)}
+  .tile:active{filter:brightness(.9)}
+
+  .tile.editable,
+  .tile.editable *{
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tile.editable{cursor:grab;touch-action:none}
+  .tile.editable:active{cursor:grabbing}
+
+  .drag-ghost{
+    position:fixed !important;
+    top:0;left:0;
+    z-index:9999;
+    margin:0;
+    pointer-events:none;
+    opacity:.92;
+    box-shadow:0 22px 60px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.12) inset;
+    will-change:transform;
+    filter:brightness(1.08);
+    transition:none !important;
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+  }
+
+  .drop-indicator{
+    position:absolute;
+    border:2px dashed var(--accent);
+    border-radius:6px;
+    pointer-events:none;
+    z-index:50;
+    display:none;
+    background:rgba(77,163,255,.06);
+  }
+  .drop-indicator.invalid{
+    border-color:rgba(255,90,90,.75);
+    background:rgba(255,90,90,.08);
+  }
+
+  @keyframes tileEnter{
+    from{opacity:0;transform:translateY(26px) scale(.9)}
+    to{opacity:1;transform:none}
+  }
+  .tile-enter{animation:tileEnter .42s cubic-bezier(.2,.8,.3,1) both}
+
+  .tile-icon{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+  .tile-icon svg{
+    fill:none;stroke:#fff;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round;
+  }
+  .tile.size-small .tile-icon svg{width:20px;height:20px}
+  .tile.size-medium .tile-icon svg{width:38px;height:38px}
+  .tile.size-wide .tile-icon svg{width:34px;height:34px}
+  .tile.size-tall .tile-icon svg{width:38px;height:38px}
+  .tile.size-large .tile-icon svg{width:62px;height:62px}
+
+  .tile.img-icon .tile-icon img{width:50%;height:50%;object-fit:contain;max-width:84px;max-height:84px}
+  .tile.size-small.img-icon .tile-icon img{width:70%;height:70%}
+
+  .tile-title{
+    font-size:12px;font-weight:500;line-height:1.25;
+    opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    padding-top:4px;
+  }
+  .tile.size-small .tile-title{display:none}
+
+  .add-tile{
+    background:transparent !important;
+    border:2px dashed rgba(255,255,255,.4);
+    box-shadow:none;
+  }
+  .add-tile:hover{background:rgba(255,255,255,.12) !important;filter:none}
+  .add-tile .tile-icon svg{stroke:rgba(255,255,255,.75)}
+
+  /* ============ 悬浮按钮 ============ */
+  #backBtn{
+    position:fixed;top:18px;left:22px;z-index:60;
+    width:44px;height:44px;border-radius:50%;border:none;
+    background:rgba(255,255,255,.14);color:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    transition:background .2s,opacity .3s,transform .2s;
+  }
+  #backBtn:hover{background:rgba(255,255,255,.28)}
+  #backBtn:active{transform:scale(.92)}
+  #backBtn.hidden{opacity:0;pointer-events:none}
+
+  #topRight{
+    position:fixed;top:18px;right:22px;z-index:60;
+    display:flex;gap:10px;
+  }
+  .round-btn{
+    width:44px;height:44px;border-radius:50%;border:none;
+    background:rgba(255,255,255,.14);color:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    transition:background .2s,opacity .25s,transform .2s;
+  }
+  .round-btn:hover{background:rgba(255,255,255,.28)}
+  .round-btn:active{transform:scale(.92)}
+  .round-btn.hidden{opacity:0;pointer-events:none;transform:scale(.8)}
+  .round-btn.active{background:var(--accent);color:#06213a}
+
+  /* ============ 设置抽屉 ============ */
+  #settingsPanel{
+    position:fixed;top:0;right:0;height:100%;width:330px;max-width:88vw;
+    z-index:300;padding:22px;
+    background:rgba(22,22,26,.94);
+    -webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);
+    border-left:1px solid rgba(255,255,255,.1);
+    transform:translateX(102%);transition:transform .32s cubic-bezier(.3,.9,.35,1);
+    overflow-y:auto;
+  }
+  #settingsPanel.open{transform:none}
+
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:20px;
+  }
+  .panel-head h3{font-size:16px;font-weight:600;letter-spacing:.5px;margin:0}
+  .panel-close{
+    width:32px;height:32px;border-radius:8px;border:none;
+    background:rgba(255,255,255,.08);color:#fff;font-size:14px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s;
+  }
+  .panel-close:hover{background:rgba(255,255,255,.18)}
+
+  .field{margin-bottom:22px}
+  .field > label{display:block;font-size:13px;opacity:.75;margin-bottom:9px}
+  .field-row{display:flex;align-items:center;gap:12px}
+  input[type=range]{
+    flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
+    background:rgba(255,255,255,.22);outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:#fff;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.4);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border:none;border-radius:50%;background:#fff;cursor:pointer;
+  }
+  .val{font-size:12px;opacity:.6;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 16px;border-radius:9px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.07);color:#fff;cursor:pointer;
+    font-size:13px;transition:background .18s,border-color .18s;
+    width:100%;
+  }
+  .btn:hover{background:rgba(255,255,255,.15)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#06213a;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.danger{color:#ff7b72}
+  .btn.danger:hover{background:rgba(255,80,80,.18)}
+
+  /* ============ 弹窗 ============ */
+  .modal{
+    position:fixed;inset:0;z-index:400;display:none;
+    align-items:center;justify-content:center;padding:18px;
+    background:rgba(0,0,0,.6);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  }
+  .modal.open{display:flex;animation:fadeIn .18s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  .modal-box{
+    width:480px;max-width:100%;max-height:88vh;overflow-y:auto;
+    background:#1d1d21;border:1px solid rgba(255,255,255,.12);
+    border-radius:16px;padding:24px;
+    box-shadow:0 24px 70px rgba(0,0,0,.6);
+    animation:pop .2s ease;
+  }
+  .modal-box h3{font-size:16px;margin-bottom:18px;font-weight:600}
+
+  .txt{
+    width:100%;padding:10px 12px;border-radius:9px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.06);color:#fff;
+    font-size:14px;outline:none;font-family:inherit;
+    transition:border-color .18s,background .18s;
+  }
+  .txt:focus{border-color:var(--accent);background:rgba(255,255,255,.1)}
+  .txt::placeholder{color:rgba(255,255,255,.32)}
+
+  .mfield{margin-bottom:16px}
+  .mfield > label{display:block;font-size:12px;opacity:.7;margin-bottom:7px}
+
+  .icon-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;
+    max-height:172px;overflow-y:auto;padding:8px;border-radius:10px;
+    background:rgba(255,255,255,.04);
+  }
+  .icon-opt{
+    aspect-ratio:1;border-radius:8px;cursor:pointer;
+    border:2px solid transparent;background:rgba(255,255,255,.06);
+    display:flex;align-items:center;justify-content:center;color:#ddd;
+    transition:background .15s,border-color .15s;
+  }
+  .icon-opt:hover{background:rgba(255,255,255,.14)}
+  .icon-opt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .icon-opt.sel{border-color:var(--accent);background:rgba(77,163,255,.2);color:#fff}
+
+  .color-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+  .color-opt{
+    width:30px;height:30px;border-radius:50%;cursor:pointer;
+    border:2px solid transparent;transition:transform .15s,border-color .15s;
+  }
+  .color-opt:hover{transform:scale(1.12)}
+  .color-opt.sel{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+  input[type=color]{
+    width:34px;height:34px;padding:0;border:none;border-radius:50%;
+    background:transparent;cursor:pointer;
+  }
+  input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  input[type=color]::-webkit-color-swatch{border:2px solid rgba(255,255,255,.4);border-radius:50%}
+
+  .size-row{display:flex;gap:8px;flex-wrap:wrap}
+  .size-opt{
+    padding:8px 15px;border-radius:9px;cursor:pointer;font-size:13px;
+    border:1px solid rgba(255,255,255,.16);background:transparent;color:#fff;
+    transition:all .16s;
+  }
+  .size-opt:hover{background:rgba(255,255,255,.1)}
+  .size-opt.sel{background:var(--accent);border-color:var(--accent);color:#06213a;font-weight:600}
+
+  .modal-actions{display:flex;gap:10px;margin-top:22px}
+  .modal-actions .btn{width:auto;flex:1}
+  .modal-actions .btn.danger{flex:0 0 auto;padding:10px 14px}
+
+  @media(max-width:520px){
+    #backBtn{top:14px;left:14px;width:40px;height:40px}
+    #topRight{top:14px;right:14px;gap:8px}
+    .round-btn{width:40px;height:40px}
+    .search-box{height:52px}
+    .search-submit{width:42px;height:42px;border-radius:21px}
+  }
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="dark"></div>
+
+<!-- ============ 搜索页 ============ -->
+<section id="searchPage" class="page">
+  <div class="clock" id="clock" title="点击进入磁贴">
+    <div class="clock-time" id="clockTime">00:00</div>
+    <div class="clock-date" id="clockDate"></div>
+  </div>
+
+  <form class="search-box" id="searchForm" autocomplete="off">
+    <button type="button" class="engine-btn" id="engineBtn">
+      <span class="e-ico" id="engineIco">必</span>
+      <svg class="caret" viewBox="0 0 24 24" width="14" height="14">
+        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <input type="text" id="searchInput" placeholder="搜索…">
+    <button type="submit" class="search-submit" id="searchSubmit" title="搜索">
+      <svg viewBox="0 0 24 24" width="20" height="20">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20l-4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="engine-menu" id="engineMenu"></div>
+  </form>
+
+  <div class="hint">点击时钟进入磁贴 · Ctrl + 数字 快速切换搜索引擎</div>
+</section>
+
+<!-- ============ 磁贴页 ============ -->
+<section id="tilePage" class="page hidden">
+  <div id="tileGrid">
+    <div id="tileInner">
+      <div class="drop-indicator" id="dropIndicator"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 悬浮按钮 ============ -->
+<button id="backBtn" class="hidden" title="返回 (Esc)">
+  <svg viewBox="0 0 24 24" width="20" height="20">
+    <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<div id="topRight">
+  <button id="editBtn" class="round-btn hidden" title="编辑磁贴">
+    <svg viewBox="0 0 24 24" width="19" height="19">
+      <path d="M4 20h4L20 8l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <button id="settingsBtn" class="round-btn" title="设置">
+    <svg viewBox="0 0 24 24" width="20" height="20">
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"
+            fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+
+<!-- ============ 设置抽屉 ============ -->
+<div id="settingsPanel">
+  <div class="panel-head">
+    <h3>设置</h3>
+    <button class="panel-close" id="settingsClose" title="收起">✕</button>
+  </div>
+
+  <div class="field">
+    <label>背景图片</label>
+    <input type="file" id="bgUpload" accept="image/*" style="display:none">
+    <button class="btn" id="bgUploadBtn">上传图片</button>
+    <button class="btn danger" id="bgClearBtn" style="margin-top:8px">恢复默认背景</button>
+  </div>
+
+  <div class="field">
+    <label>压暗程度</label>
+    <div class="field-row">
+      <input type="range" id="darkRange" min="0" max="90" value="35">
+      <span class="val" id="darkVal">35%</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>模糊程度</label>
+    <div class="field-row">
+      <input type="range" id="blurRange" min="0" max="24" value="0">
+      <span class="val" id="blurVal">0px</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>其它</label>
+    <button class="btn" id="resetAllBtn">恢复默认设置</button>
+  </div>
+</div>
+
+<!-- ============ 磁贴编辑弹窗 ============ -->
+<div class="modal" id="tileModal">
+  <div class="modal-box">
+    <h3 id="tileModalTitle">编辑磁贴</h3>
+
+    <div class="mfield">
+      <label>标题</label>
+      <input type="text" class="txt" id="tTitle" placeholder="例如：哔哩哔哩">
+    </div>
+
+    <div class="mfield">
+      <label>跳转地址</label>
+      <input type="text" class="txt" id="tUrl" placeholder="https://example.com">
+    </div>
+
+    <div class="mfield">
+      <label>图标（图标库）</label>
+      <div class="icon-grid" id="iconGrid"></div>
+    </div>
+
+    <div class="mfield">
+      <label>或使用图标 URL（填写后优先使用）</label>
+      <input type="text" class="txt" id="tIconUrl" placeholder="https://.../icon.png">
+    </div>
+
+    <div class="mfield">
+      <label>主题颜色</label>
+      <div class="color-row" id="colorRow"></div>
+    </div>
+
+    <div class="mfield">
+      <label>磁贴尺寸</label>
+      <div class="size-row" id="sizeRow"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn danger" id="tDelete">删除</button>
+      <button class="btn" id="tCancel">取消</button>
+      <button class="btn primary" id="tSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 添加搜索引擎弹窗 ============ -->
+<div class="modal" id="engineModal">
+  <div class="modal-box" style="width:420px">
+    <h3>添加搜索引擎</h3>
+
+    <div class="mfield">
+      <label>名称</label>
+      <input type="text" class="txt" id="enName" placeholder="例如：DuckDuckGo">
+    </div>
+
+    <div class="mfield">
+      <label>搜索地址（使用 %s 作为关键词占位符）</label>
+      <input type="text" class="txt" id="enUrl" placeholder="https://duckduckgo.com/?q=%s">
+    </div>
+
+    <div class="mfield">
+      <label>标识颜色</label>
+      <div class="color-row" id="enColorRow"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="enCancel">取消</button>
+      <button class="btn primary" id="enSave">添加</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================================================================
+   工具
+================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ==================================================================
+   图标库
+================================================================== */
+const ICONS = {
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4.5-4.5"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 010 18a15 15 0 010-18"/>',
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z"/>',
+  heart:'<path d="M12 20s-7-4.4-7-9.3A4.1 4.1 0 0112 7.4 4.1 4.1 0 0119 10.7C19 15.6 12 20 12 20z"/>',
+  music:'<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10.5l6-3v9l-6-3z"/>',
+  book:'<path d="M4 4h7a3 3 0 013 3v13a3 3 0 00-3-3H4z"/><path d="M20 4h-3a3 3 0 00-3 3v13a3 3 0 013-3h3z"/>',
+  mail:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2.5 7l9.5 6.5L21.5 7"/>',
+  chat:'<path d="M21 12a8 8 0 01-8 8H4l2.2-3.2A8 8 0 1121 12z"/>',
+  user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>',
+  camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 7l1.3-3h4.4l1.3 3"/>',
+  folder:'<path d="M3 6.5h6l2 2h10v11H3z"/>',
+  code:'<path d="M8.5 6L3 12l5.5 6M15.5 6L21 12l-5.5 6"/>',
+  cloud:'<path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 10.5a3.75 3.75 0 01-.5 7.5z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>',
+  moon:'<path d="M20.5 14.5A8.5 8.5 0 019.5 3.5a8.5 8.5 0 1011 11z"/>',
+  cart:'<circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3.5h3l2.6 11.5h11.2l2-8H6"/>',
+  map:'<path d="M9 3.5L3 5.5v15l6-2 6 2 6-2v-15l-6 2z"/><path d="M9 3.5v15M15 5.5v15"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.5V6M16 2.5V6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  bolt:'<path d="M13.5 2.5L4.5 14H10l-1.5 7.5L19 10h-5.5z"/>',
+  gamepad:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16.5" cy="11.5" r=".9"/><circle cx="18.5" cy="13.5" r=".9"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 17l-5.5-5.5L6 20"/>',
+  link:'<path d="M10 13.5a4.5 4.5 0 006.4 0l2.1-2.1a4.5 4.5 0 00-6.4-6.4L11 6.1"/><path d="M14 10.5a4.5 4.5 0 00-6.4 0l-2.1 2.1a4.5 4.5 0 006.4 6.4l1.1-1.1"/>',
+  github:'<path d="M9 20c-4.5 1.2-4.5-2.6-6.3-3.2M15 21v-3.7c0-1 .1-1.4-.5-2 2.8-.3 4.5-1.4 4.5-4.6a3.6 3.6 0 00-1-2.5 3.3 3.3 0 00-.1-2.5s-.9-.3-3.4 1.3a11.5 11.5 0 00-5.9 0C5.1 5.4 4.2 5.7 4.2 5.7a3.3 3.3 0 00-.1 2.5 3.6 3.6 0 00-1 2.5c0 3.2 1.7 4.3 4.5 4.6-.6.6-.6 1.3-.5 2V21"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  download:'<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+  flag:'<path d="M5 21V4"/><path d="M5 5h13l-2.5 4L18 13H5z"/>'
+};
+const ICON_NAMES = Object.keys(ICONS);
+
+/* ==================================================================
+   默认数据
+================================================================== */
+const COLORS = ['#0078d4','#4285f4','#008373','#107c10','#d83b01','#e81123',
+                '#5c2d91','#8764b8','#c239b3','#fb7299','#ffb900','#008272',
+                '#2b5797','#00b294','#ff5000','#24292e','#4a4a4a','#0f7b6c',
+                '#ff6b35','#4d6bfe'];
+
+const STORAGE_KEY = 'homepage_v4';
+const OLD_KEYS = ['homepage_v3','homepage_v2','homepage_v1'];
+
+const DEFAULT_STATE = {
+  engines: [
+    { name:'必应',   url:'https://www.bing.com/search?q=%s',   color:'#008373' },
+    { name:'Google', url:'https://www.google.com/search?q=%s', color:'#4285f4' },
+    { name:'百度',   url:'https://www.baidu.com/s?wd=%s',      color:'#2932e1' }
+  ],
+  engineIdx: 0,
+  tiles: [
+    { id:'t1', title:'TIMER',    url:'https://linxianlww.github.io/timer', icon:'clock', color:'#ff6b35', size:'medium', x:0, y:0 },
+    { id:'t2', title:'DeepSeek', url:'https://chat.deepseek.com/',         icon:'chat',  color:'#4d6bfe', size:'large',  x:2, y:0 },
+    { id:'t3', title:'豆包',     url:'https://doubao.com/',                icon:'bolt',  color:'#00b294', size:'medium', x:0, y:2 },
+    { id:'t4', title:'哔哩哔哩', url:'https://bilibili.com',               icon:'play',  color:'#fb7299', size:'medium', x:0, y:4 }
+  ],
+  bg: { img:null, dark:0.35, blur:0 }
+};
+
+/* ==================================================================
+   状态读写
+================================================================== */
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+function loadState(){
+  try{
+    // 优先读取当前版本
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s.engines && s.engines.length) state.engines = s.engines;
+      if(typeof s.engineIdx === 'number') state.engineIdx = s.engineIdx;
+      if(Array.isArray(s.tiles)) state.tiles = s.tiles;
+      if(s.bg) state.bg = Object.assign({}, DEFAULT_STATE.bg, s.bg);
+      return;
+    }
+    // 从旧版本迁移：保留引擎与背景，磁贴使用新默认
+    for(const key of OLD_KEYS){
+      const oldRaw = localStorage.getItem(key);
+      if(!oldRaw) continue;
+      const s = JSON.parse(oldRaw);
+      if(s.engines && s.engines.length) state.engines = s.engines;
+      if(typeof s.engineIdx === 'number') state.engineIdx = s.engineIdx;
+      if(s.bg) state.bg = Object.assign({}, DEFAULT_STATE.bg, s.bg);
+      break;
+    }
+  }catch(e){ console.warn('读取配置失败', e); }
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.warn('保存失败', e); }
+}
+
+/* ==================================================================
+   布局单位与尺寸映射
+================================================================== */
+const PAD_X = 42, PAD_Y = 78, PAD_BOTTOM = 40;
+
+const SIZE_UNITS = {
+  small:  { cols: 1, rows: 1 },
+  medium: { cols: 2, rows: 2 },
+  wide:   { cols: 4, rows: 2 },
+  tall:   { cols: 2, rows: 4 },
+  large:  { cols: 4, rows: 4 }
+};
+
+let cachedUnits = { u: 56, gap: 8 };
+function refreshUnits(){
+  const cs = getComputedStyle(document.documentElement);
+  cachedUnits = {
+    u: parseFloat(cs.getPropertyValue('--u')) || 56,
+    gap: parseFloat(cs.getPropertyValue('--gap')) || 8
+  };
+}
+function getUnits(){ return cachedUnits; }
+
+function getTileRect(tile, units){
+  const size = SIZE_UNITS[tile.size] || SIZE_UNITS.medium;
+  const { u, gap } = units;
+  return {
+    left: PAD_X + tile.x * (u + gap),
+    top:  PAD_Y + tile.y * (u + gap),
+    width:  size.cols * u + (size.cols - 1) * gap,
+    height: size.rows * u + (size.rows - 1) * gap,
+    cols: size.cols,
+    rows: size.rows
+  };
+}
+
+function getMaxVisibleRows(units){
+  const h = grid.clientHeight - PAD_Y - PAD_BOTTOM + units.gap;
+  return Math.max(1, Math.floor(h / (units.u + units.gap)));
+}
+
+function autoLayout(tiles){
+  const occupied = [];
+  function isFree(x, y, cols, rows){
+    return !occupied.some(o =>
+      x < o.x + o.cols && x + cols > o.x &&
+      y < o.y + o.rows && y + rows > o.y
+    );
+  }
+  tiles.forEach(t => {
+    const size = SIZE_UNITS[t.size] || SIZE_UNITS.medium;
+    if (typeof t.x === 'number' && typeof t.y === 'number' &&
+        t.x >= 0 && t.y >= 0 && isFree(t.x, t.y, size.cols, size.rows)){
+      occupied.push({ x: t.x, y: t.y, cols: size.cols, rows: size.rows });
+      return;
+    }
+    let found = false;
+    for (let y = 0; y < 100 && !found; y++){
+      for (let x = 0; x < 200 && !found; x++){
+        if (isFree(x, y, size.cols, size.rows)){
+          t.x = x; t.y = y;
+          occupied.push({ x, y, cols: size.cols, rows: size.rows });
+          found = true;
+        }
+      }
+    }
+  });
+}
+
+function compactGrid(){
+  const tiles = state.tiles;
+  if(!tiles.length) return false;
+
+  const usedCols = new Set();
+  const usedRows = new Set();
+  tiles.forEach(t => {
+    const s = SIZE_UNITS[t.size] || SIZE_UNITS.medium;
+    for (let c = t.x; c < t.x + s.cols; c++) usedCols.add(c);
+    for (let r = t.y; r < t.y + s.rows; r++) usedRows.add(r);
+  });
+
+  const sortedCols = [...usedCols].sort((a,b)=>a-b);
+  const colMap = new Map();
+  sortedCols.forEach((c, i) => colMap.set(c, i));
+
+  const sortedRows = [...usedRows].sort((a,b)=>a-b);
+  const rowMap = new Map();
+  sortedRows.forEach((r, i) => rowMap.set(r, i));
+
+  let changed = false;
+  tiles.forEach(t => {
+    const nx = colMap.get(t.x);
+    const ny = rowMap.get(t.y);
+    if (nx !== t.x || ny !== t.y){
+      t.x = nx;
+      t.y = ny;
+      changed = true;
+    }
+  });
+  return changed;
+}
+
+function findFreePosition(size, tiles){
+  const su = SIZE_UNITS[size] || SIZE_UNITS.medium;
+  const occupied = tiles.map(t => {
+    const s = SIZE_UNITS[t.size] || SIZE_UNITS.medium;
+    return { x: t.x, y: t.y, cols: s.cols, rows: s.rows };
+  });
+  for (let y = 0; y < 100; y++){
+    for (let x = 0; x < 200; x++){
+      const free = !occupied.some(o =>
+        x < o.x + o.cols && x + su.cols > o.x &&
+        y < o.y + o.rows && y + su.rows > o.y
+      );
+      if (free) return { x, y };
+    }
+  }
+  return { x: 0, y: 0 };
+}
+
+/* ==================================================================
+   背景
+================================================================== */
+const bgEl = $('#bg'), darkEl = $('#dark');
+
+function applyBg(){
+  const { img, dark, blur } = state.bg;
+  bgEl.style.backgroundImage = img ? `url("${img}")` : '';
+  bgEl.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
+  darkEl.style.opacity = dark;
+  $('#darkRange').value = Math.round(dark * 100);
+  $('#darkVal').textContent = Math.round(dark * 100) + '%';
+  $('#blurRange').value = blur;
+  $('#blurVal').textContent = blur + 'px';
+}
+
+/* ==================================================================
+   时钟
+================================================================== */
+function updateClock(){
+  const d = new Date();
+  $('#clockTime').textContent =
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  const wd = ['日','一','二','三','四','五','六'][d.getDay()];
+  $('#clockDate').textContent =
+    `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${wd}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ==================================================================
+   搜索引擎
+================================================================== */
+const engineMenu = $('#engineMenu');
+const engineBtn  = $('#engineBtn');
+const searchInput = $('#searchInput');
+
+function renderEngineUI(){
+  const e = state.engines[state.engineIdx] || state.engines[0];
+  const ico = $('#engineIco');
+  ico.textContent = (e.name || '?').slice(0,1).toUpperCase();
+  ico.style.background = e.color || '#666';
+  searchInput.placeholder = `在 ${e.name} 中搜索…`;
+}
+
+function renderEngineMenu(){
+  engineMenu.innerHTML = state.engines.map((e,i)=>`
+    <div class="engine-item ${i===state.engineIdx?'active':''}" data-idx="${i}">
+      <span class="e-ico" style="background:${esc(e.color||'#666')}">${esc((e.name||'?').slice(0,1).toUpperCase())}</span>
+      <span class="e-name">${esc(e.name)}</span>
+      ${i < 9 ? `<span class="e-kbd">Ctrl+${i+1}</span>` : ''}
+      ${state.engines.length>1 ? `<button class="e-del" data-del="${i}" title="移除该搜索引擎">✕</button>` : ''}
+    </div>
+  `).join('') + `<div class="engine-add" id="engineAdd">＋ 添加搜索引擎</div>`;
+}
+
+function selectEngine(i){
+  if(!state.engines[i]) return;
+  state.engineIdx = i;
+  saveState();
+  renderEngineUI();
+  renderEngineMenu();
+  engineMenu.classList.remove('open');
+  searchInput.focus();
+}
+
+engineBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  renderEngineMenu();
+  engineMenu.classList.toggle('open');
+});
+
+engineMenu.addEventListener('click', e => {
+  e.stopPropagation();
+  const del = e.target.closest('[data-del]');
+  if(del){
+    const i = +del.dataset.del;
+    if(state.engines.length <= 1) return;
+    state.engines.splice(i,1);
+    if(state.engineIdx >= state.engines.length) state.engineIdx = 0;
+    saveState(); renderEngineUI(); renderEngineMenu();
+    return;
+  }
+  const item = e.target.closest('.engine-item');
+  if(item){ selectEngine(+item.dataset.idx); return; }
+  if(e.target.closest('#engineAdd')){ engineMenu.classList.remove('open'); openEngineModal(); }
+});
+
+document.addEventListener('click', () => engineMenu.classList.remove('open'));
+
+$('#searchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = searchInput.value.trim();
+  const eng = state.engines[state.engineIdx];
+  if(!eng) return;
+
+  let url;
+  if(q){
+    url = eng.url.includes('%s')
+      ? eng.url.replace('%s', encodeURIComponent(q))
+      : eng.url + encodeURIComponent(q);
+  }else{
+    try { url = new URL(eng.url.replace('%s','')).origin + '/'; }
+    catch { url = eng.url; }
+  }
+  window.location.href = url;
+});
+
+document.addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && !e.altKey && /^[1-9]$/.test(e.key)){
+    const idx = parseInt(e.key,10) - 1;
+    if(state.engines[idx]){
+      e.preventDefault();
+      selectEngine(idx);
+    }
+  }
+  if(e.key === 'Escape'){
+    if($('#tileModal').classList.contains('open')){ closeTileModal(); return; }
+    if($('#engineModal').classList.contains('open')){ closeEngineModal(); return; }
+    if($('#settingsPanel').classList.contains('open')){ $('#settingsPanel').classList.remove('open'); return; }
+    if(dragState){ cancelDrag(); return; }
+    if(!$('#tilePage').classList.contains('hidden')) showSearchPage();
+  }
+  if(e.key === '/' && !$('#tilePage').classList.contains('hidden')){
+    e.preventDefault(); showSearchPage();
+  }
+});
+
+/* ==================================================================
+   页面切换
+================================================================== */
+const searchPage = $('#searchPage');
+const tilePage   = $('#tilePage');
+const backBtn    = $('#backBtn');
+const editBtn    = $('#editBtn');
+
+let editMode = false;
+
+function showTilesPage(){
+  searchPage.classList.add('hidden');
+  tilePage.classList.remove('hidden');
+  backBtn.classList.remove('hidden');
+  editBtn.classList.remove('hidden');
+  refreshUnits();
+  renderTiles();
+  requestAnimationFrame(playEnterAnimation);
+}
+
+function showSearchPage(){
+  tilePage.classList.add('hidden');
+  searchPage.classList.remove('hidden');
+  backBtn.classList.add('hidden');
+  editBtn.classList.add('hidden');
+  setEditMode(false);
+}
+
+$('#clock').addEventListener('click', showTilesPage);
+backBtn.addEventListener('click', showSearchPage);
+
+/* ==================================================================
+   磁贴渲染
+================================================================== */
+const grid = $('#tileGrid');
+const inner = $('#tileInner');
+const dropIndicator = $('#dropIndicator');
+
+const SIZE_MAP = {
+  small:{label:'小'},
+  medium:{label:'中'},
+  wide:{label:'横向'},
+  tall:{label:'纵向'},
+  large:{label:'大'}
+};
+
+function renderTiles(){
+  inner.querySelectorAll('.tile').forEach(el => el.remove());
+
+  const units = getUnits();
+
+  state.tiles.forEach(t => {
+    const rect = getTileRect(t, units);
+    const el = document.createElement('div');
+    el.className = `tile size-${t.size || 'medium'}`;
+    el.dataset.id = t.id;
+    el.style.left = rect.left + 'px';
+    el.style.top = rect.top + 'px';
+    el.style.width = rect.width + 'px';
+    el.style.height = rect.height + 'px';
+    el.style.setProperty('--c', t.color || '#0078d4');
+
+    if(editMode) el.classList.add('editable');
+
+    let iconHtml;
+    if(/^(https?:|data:)/.test(t.icon || '')){
+      el.classList.add('img-icon');
+      iconHtml = `<img src="${esc(t.icon)}" alt="" draggable="false">`;
+    }else{
+      iconHtml = `<svg viewBox="0 0 24 24">${ICONS[t.icon] || ICONS.link}</svg>`;
+    }
+
+    el.innerHTML = `
+      <div class="tile-icon">${iconHtml}</div>
+      <div class="tile-title">${esc(t.title || '未命名')}</div>
+    `;
+    inner.appendChild(el);
+  });
+
+  let maxX = 0;
+  state.tiles.forEach(t => {
+    const r = getTileRect(t, units);
+    maxX = Math.max(maxX, t.x + r.cols);
+  });
+  const { u, gap } = units;
+  const contentW = PAD_X * 2 + Math.max(1, maxX) * (u + gap) - gap;
+  inner.style.width  = Math.max(grid.clientWidth, contentW) + 'px';
+  inner.style.height = grid.clientHeight + 'px';
+
+  if(editMode){
+    const pos = findFreePosition('medium', state.tiles);
+    const rect = getTileRect({ size:'medium', x:pos.x, y:pos.y }, units);
+    const add = document.createElement('div');
+    add.className = 'tile add-tile size-medium';
+    add.style.left = rect.left + 'px';
+    add.style.top = rect.top + 'px';
+    add.style.width = rect.width + 'px';
+    add.style.height = rect.height + 'px';
+    add.innerHTML = `<div class="tile-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </div>`;
+    inner.appendChild(add);
+    const addRight = rect.left + rect.width + PAD_X;
+    if (addRight > inner.offsetWidth) inner.style.width = addRight + 'px';
+  }
+}
+
+/* ============ 入场动画 ============ */
+function playEnterAnimation(){
+  const tiles = [...inner.querySelectorAll('.tile')];
+  if(!tiles.length) return;
+
+  const items = tiles.map(el => ({
+    el,
+    x: parseFloat(el.style.left) || 0,
+    y: parseFloat(el.style.top)  || 0
+  }));
+  items.sort((a,b) => (a.x - b.x) || (a.y - b.y));
+
+  items.forEach((item, i) => {
+    const el = item.el;
+    const delay = Math.min(i * 28, 560);
+    el.style.animationDelay = delay + 'ms';
+    el.classList.add('tile-enter');
+    el.addEventListener('animationend', () => {
+      el.classList.remove('tile-enter');
+      el.style.animationDelay = '';
+    }, { once:true });
+  });
+}
+
+/* ============ 滚轮驱动水平滚动 ============ */
+grid.addEventListener('wheel', e => {
+  const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  if(delta === 0) return;
+  e.preventDefault();
+  grid.scrollLeft += delta;
+  if(dragState && lastPointer){
+    updateGhost(lastPointer.x, lastPointer.y);
+    updateDropTarget();
+  }
+}, { passive: false });
+
+/* 阻止编辑/拖拽时系统菜单与选择 */
+document.addEventListener('contextmenu', e => {
+  if((editMode || dragState) && e.target.closest('#tileGrid')) e.preventDefault();
+});
+document.addEventListener('selectstart', e => {
+  if(editMode && e.target.closest('#tileGrid')) e.preventDefault();
+});
+
+/* ============ 磁贴点击 ============ */
+let suppressClick = false;
+
+grid.addEventListener('click', e => {
+  if(suppressClick){ suppressClick = false; return; }
+
+  if(e.target.closest('.add-tile')){ openTileModal(null); return; }
+
+  const el = e.target.closest('.tile');
+  if(!el) return;
+
+  const t = state.tiles.find(x => x.id === el.dataset.id);
+  if(!t) return;
+
+  if(editMode){
+    openTileModal(t.id);
+  }else if(t.url){
+    window.location.href = t.url;
+  }
+});
+
+/* ==================================================================
+   拖拽 —— 自由网格定位
+================================================================== */
+let dragState = null;
+let pressState = null;
+let longPressTimer = null;
+let pointerRAF = null;
+let pendingPointer = null;
+let lastPointer = null;
+
+const LONG_PRESS_MS = 380;
+const MOVE_THRESHOLD = 8;
+
+grid.addEventListener('pointerdown', e => {
+  if(!editMode) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  if(dragState) return;
+
+  const tileEl = e.target.closest('.tile');
+  if(!tileEl) return;
+  if(tileEl.classList.contains('add-tile')) return;
+
+  pressState = {
+    el: tileEl,
+    startX: e.clientX,
+    startY: e.clientY,
+    isTouch: e.pointerType === 'touch',
+    longPressFired: false
+  };
+
+  if(e.pointerType === 'touch'){
+    longPressTimer = setTimeout(() => {
+      if(!pressState) return;
+      pressState.longPressFired = true;
+      startDrag(pressState.el, pressState.startX, pressState.startY);
+      pressState = null;
+    }, LONG_PRESS_MS);
+  }
+});
+
+document.addEventListener('pointermove', e => {
+  if(dragState){
+    if(e.cancelable) e.preventDefault();
+    queueDragUpdate(e.clientX, e.clientY);
+    return;
+  }
+
+  if(!pressState) return;
+
+  const dx = e.clientX - pressState.startX;
+  const dy = e.clientY - pressState.startY;
+
+  if(Math.hypot(dx, dy) > MOVE_THRESHOLD){
+    if(pressState.isTouch){
+      if(!pressState.longPressFired){
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+        pressState = null;
+      }
+    }else{
+      clearTimeout(longPressTimer);
+      longPressTimer = null;
+      const info = pressState;
+      pressState = null;
+      startDrag(info.el, info.startX, info.startY);
+      queueDragUpdate(e.clientX, e.clientY);
+    }
+  }
+}, { passive: false });
+
+document.addEventListener('touchmove', e => {
+  if(dragState && e.cancelable) e.preventDefault();
+}, { passive: false });
+
+document.addEventListener('pointerup', () => {
+  clearTimeout(longPressTimer);
+  longPressTimer = null;
+  if(dragState){ finishDrag(); return; }
+  if(pressState) pressState = null;
+});
+
+document.addEventListener('pointercancel', () => {
+  clearTimeout(longPressTimer);
+  longPressTimer = null;
+  if(dragState) finishDrag();
+  pressState = null;
+});
+
+function queueDragUpdate(x, y){
+  pendingPointer = { x, y };
+  if(pointerRAF) return;
+  pointerRAF = requestAnimationFrame(() => {
+    pointerRAF = null;
+    if(!dragState || !pendingPointer) return;
+    const p = pendingPointer;
+    pendingPointer = null;
+    lastPointer = p;
+    updateGhost(p.x, p.y);
+    updateDropTarget();
+  });
+}
+
+function startDrag(tileEl, clientX, clientY){
+  const tile = state.tiles.find(t => t.id === tileEl.dataset.id);
+  if(!tile) return;
+
+  const rect = tileEl.getBoundingClientRect();
+  const ghost = tileEl.cloneNode(true);
+  ghost.className = `tile size-${tile.size || 'medium'} drag-ghost`;
+  ghost.style.width  = rect.width  + 'px';
+  ghost.style.height = rect.height + 'px';
+  ghost.style.left = '0';
+  ghost.style.top  = '0';
+  ghost.style.transformOrigin = '0 0';
+  document.body.appendChild(ghost);
+
+  tileEl.style.opacity = '0.25';
+
+  dragState = {
+    tile,
+    tileEl,
+    ghost,
+    offsetX: clientX - rect.left,
+    offsetY: clientY - rect.top,
+    originX: tile.x,
+    originY: tile.y,
+    targetX: tile.x,
+    targetY: tile.y,
+    targetValid: false
+  };
+  lastPointer = { x: clientX, y: clientY };
+
+  if(navigator.vibrate) navigator.vibrate(8);
+
+  updateGhost(clientX, clientY);
+  updateDropTarget();
+  autoScrollLoop();
+}
+
+function updateGhost(clientX, clientY){
+  const d = dragState;
+  if(!d) return;
+  const gx = clientX - d.offsetX;
+  const gy = clientY - d.offsetY;
+  d.ghost.style.transform = `translate(${gx}px, ${gy}px) scale(1.05)`;
+}
+
+function updateDropTarget(){
+  const d = dragState;
+  if(!d) return;
+  const units = getUnits();
+  const gridRect = grid.getBoundingClientRect();
+  const ghostRect = d.ghost.getBoundingClientRect();
+
+  const localLeft = ghostRect.left - gridRect.left + grid.scrollLeft;
+  const localTop  = ghostRect.top  - gridRect.top  + grid.scrollTop;
+
+  let gx = Math.round((localLeft - PAD_X) / (units.u + units.gap));
+  let gy = Math.round((localTop  - PAD_Y) / (units.u + units.gap));
+
+  gx = Math.max(0, gx);
+  gy = Math.max(0, gy);
+
+  const size = SIZE_UNITS[d.tile.size] || SIZE_UNITS.medium;
+  const maxRows = getMaxVisibleRows(units);
+  const maxY = Math.max(0, maxRows - size.rows);
+  gy = Math.min(gy, maxY);
+
+  d.targetX = gx;
+  d.targetY = gy;
+
+  const others = state.tiles.filter(t => t.id !== d.tile.id);
+  const occupied = others.some(t => {
+    const ts = SIZE_UNITS[t.size] || SIZE_UNITS.medium;
+    return gx < t.x + ts.cols && gx + size.cols > t.x &&
+           gy < t.y + ts.rows && gy + size.rows > t.y;
+  });
+  d.targetValid = !occupied;
+
+  const rect = getTileRect({ size: d.tile.size, x: gx, y: gy }, units);
+  dropIndicator.style.left = rect.left + 'px';
+  dropIndicator.style.top = rect.top + 'px';
+  dropIndicator.style.width = rect.width + 'px';
+  dropIndicator.style.height = rect.height + 'px';
+  dropIndicator.style.display = 'block';
+  dropIndicator.classList.toggle('invalid', occupied);
+}
+
+function finishDrag(){
+  const d = dragState;
+  if(!d) return;
+  dragState = null;
+
+  if(d.targetValid){
+    d.tile.x = d.targetX;
+    d.tile.y = d.targetY;
+  }
+
+  compactGrid();
+  saveState();
+
+  d.ghost.style.transition = 'opacity 0.16s ease';
+  d.ghost.style.opacity = '0';
+  const ghost = d.ghost;
+  setTimeout(() => ghost.remove(), 200);
+
+  dropIndicator.style.display = 'none';
+  lastPointer = null;
+  renderTiles();
+
+  suppressClick = true;
+  setTimeout(() => { suppressClick = false; }, 350);
+}
+
+function cancelDrag(){
+  const d = dragState;
+  if(!d) return;
+  dragState = null;
+
+  d.ghost.remove();
+  if(d.tileEl) d.tileEl.style.opacity = '';
+  dropIndicator.style.display = 'none';
+  lastPointer = null;
+  renderTiles();
+
+  suppressClick = true;
+  setTimeout(() => { suppressClick = false; }, 350);
+}
+
+function autoScrollLoop(){
+  if(!dragState || !lastPointer) return;
+
+  const gr = grid.getBoundingClientRect();
+  const edge = 70;
+  const speed = 14;
+  let scrolled = false;
+
+  if(lastPointer.x < gr.left + edge){ grid.scrollLeft -= speed; scrolled = true; }
+  else if(lastPointer.x > gr.right - edge){ grid.scrollLeft += speed; scrolled = true; }
+
+  if(scrolled){
+    updateGhost(lastPointer.x, lastPointer.y);
+    updateDropTarget();
+  }
+
+  requestAnimationFrame(autoScrollLoop);
+}
+
+/* ==================================================================
+   编辑模式
+================================================================== */
+function setEditMode(v){
+  editMode = v;
+  editBtn.classList.toggle('active', v);
+  editBtn.title = v ? '完成编辑' : '编辑磁贴';
+  if(!v){
+    pressState = null;
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+    if(dragState) cancelDrag();
+  }
+  renderTiles();
+}
+editBtn.addEventListener('click', () => setEditMode(!editMode));
+
+/* ==================================================================
+   磁贴编辑弹窗
+================================================================== */
+const tileModal = $('#tileModal');
+let editingId = null;
+let curIcon = 'link';
+let curColor = '#0078d4';
+let curSize = 'medium';
+
+function renderIconGrid(){
+  const box = $('#iconGrid');
+  box.innerHTML = ICON_NAMES.map(n => `
+    <div class="icon-opt ${n===curIcon?'sel':''}" data-icon="${n}" title="${n}">
+      <svg viewBox="0 0 24 24">${ICONS[n]}</svg>
+    </div>
+  `).join('');
+}
+$('#iconGrid').addEventListener('click', e => {
+  const o = e.target.closest('[data-icon]');
+  if(!o) return;
+  curIcon = o.dataset.icon;
+  $('#tIconUrl').value = '';
+  renderIconGrid();
+});
+
+function renderColorRow(sel){
+  const box = $('#colorRow');
+  box.innerHTML = COLORS.map(c =>
+    `<div class="color-opt ${c===sel?'sel':''}" data-color="${c}" style="background:${c}"></div>`
+  ).join('') + `<input type="color" id="tColorPicker" value="${sel}">`;
+  const picker = $('#tColorPicker');
+  picker.addEventListener('input', ev => {
+    curColor = ev.target.value;
+    box.querySelectorAll('.color-opt').forEach(x => x.classList.remove('sel'));
+  });
+}
+$('#colorRow').addEventListener('click', e => {
+  const o = e.target.closest('[data-color]');
+  if(!o) return;
+  curColor = o.dataset.color;
+  $('#colorRow').querySelectorAll('.color-opt').forEach(x => x.classList.remove('sel'));
+  o.classList.add('sel');
+  const p = $('#tColorPicker');
+  if(p) p.value = curColor;
+});
+
+function renderSizeRow(sel){
+  $('#sizeRow').innerHTML = Object.entries(SIZE_MAP).map(([k,v]) =>
+    `<button type="button" class="size-opt ${k===sel?'sel':''}" data-size="${k}">${v.label}</button>`
+  ).join('');
+}
+$('#sizeRow').addEventListener('click', e => {
+  const o = e.target.closest('[data-size]');
+  if(!o) return;
+  curSize = o.dataset.size;
+  renderSizeRow(curSize);
+});
+
+function openTileModal(id){
+  editingId = id;
+  const t = id ? state.tiles.find(x => x.id === id) : null;
+  const base = t || { title:'', url:'', icon:'link', color:'#0078d4', size:'medium' };
+
+  $('#tileModalTitle').textContent = t ? '编辑磁贴' : '新建磁贴';
+  $('#tTitle').value = base.title || '';
+  $('#tUrl').value = base.url || '';
+
+  const isUrlIcon = /^(https?:|data:)/.test(base.icon || '');
+  $('#tIconUrl').value = isUrlIcon ? base.icon : '';
+  curIcon  = isUrlIcon ? 'link' : (base.icon || 'link');
+  curColor = base.color || '#0078d4';
+  curSize  = base.size || 'medium';
+
+  renderIconGrid();
+  renderColorRow(curColor);
+  renderSizeRow(curSize);
+
+  $('#tDelete').style.display = t ? '' : 'none';
+  tileModal.classList.add('open');
+  setTimeout(() => $('#tTitle').focus(), 80);
+}
+
+function closeTileModal(){ tileModal.classList.remove('open'); }
+
+$('#tCancel').addEventListener('click', closeTileModal);
+tileModal.addEventListener('click', e => { if(e.target === tileModal) closeTileModal(); });
+
+$('#tSave').addEventListener('click', () => {
+  const title = $('#tTitle').value.trim() || '未命名';
+  const url   = $('#tUrl').value.trim();
+  const iconUrl = $('#tIconUrl').value.trim();
+  const icon = iconUrl || curIcon || 'link';
+
+  if(editingId){
+    const t = state.tiles.find(x => x.id === editingId);
+    if(t){
+      const oldSize = t.size;
+      Object.assign(t, { title, url, icon, color:curColor, size:curSize });
+      if(oldSize !== curSize){
+        const size = SIZE_UNITS[curSize] || SIZE_UNITS.medium;
+        const others = state.tiles.filter(x => x.id !== editingId);
+        const conflict = others.some(o => {
+          const s = SIZE_UNITS[o.size] || SIZE_UNITS.medium;
+          return t.x < o.x + s.cols && t.x + size.cols > o.x &&
+                 t.y < o.y + s.rows && t.y + size.rows > o.y;
+        });
+        if(conflict){
+          const pos = findFreePosition(curSize, others);
+          t.x = pos.x;
+          t.y = pos.y;
+        }
+      }
+    }
+  }else{
+    const newTile = {
+      id: 't' + Date.now().toString(36),
+      title, url, icon, color:curColor, size:curSize
+    };
+    const pos = findFreePosition(curSize, state.tiles);
+    newTile.x = pos.x;
+    newTile.y = pos.y;
+    state.tiles.push(newTile);
+  }
+  compactGrid();
+  saveState();
+  renderTiles();
+  closeTileModal();
+});
+
+$('#tDelete').addEventListener('click', () => {
+  if(!editingId) return;
+  state.tiles = state.tiles.filter(x => x.id !== editingId);
+  compactGrid();
+  saveState();
+  renderTiles();
+  closeTileModal();
+});
+
+/* ==================================================================
+   添加搜索引擎弹窗
+================================================================== */
+const engineModal = $('#engineModal');
+let enColor = '#4285f4';
+
+function renderEnColors(){
+  $('#enColorRow').innerHTML = COLORS.map(c =>
+    `<div class="color-opt ${c===enColor?'sel':''}" data-color="${c}" style="background:${c}"></div>`
+  ).join('');
+}
+$('#enColorRow').addEventListener('click', e => {
+  const o = e.target.closest('[data-color]');
+  if(!o) return;
+  enColor = o.dataset.color;
+  renderEnColors();
+});
+
+function openEngineModal(){
+  $('#enName').value = '';
+  $('#enUrl').value = '';
+  enColor = '#4285f4';
+  renderEnColors();
+  engineModal.classList.add('open');
+  setTimeout(() => $('#enName').focus(), 80);
+}
+function closeEngineModal(){ engineModal.classList.remove('open'); }
+
+$('#enCancel').addEventListener('click', closeEngineModal);
+engineModal.addEventListener('click', e => { if(e.target === engineModal) closeEngineModal(); });
+
+$('#enSave').addEventListener('click', () => {
+  const name = $('#enName').value.trim();
+  let url = $('#enUrl').value.trim();
+  if(!name || !url) return;
+  if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  if(!url.includes('%s')){
+    alert('搜索地址中需要包含 %s 作为关键词占位符，例如：\nhttps://duckduckgo.com/?q=%s');
+    return;
+  }
+  state.engines.push({ name, url, color: enColor });
+  state.engineIdx = state.engines.length - 1;
+  saveState();
+  renderEngineUI();
+  renderEngineMenu();
+  closeEngineModal();
+});
+
+/* ==================================================================
+   设置面板
+================================================================== */
+const settingsPanel = $('#settingsPanel');
+
+$('#settingsBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  settingsPanel.classList.toggle('open');
+});
+
+$('#settingsClose').addEventListener('click', () => settingsPanel.classList.remove('open'));
+
+document.addEventListener('click', e => {
+  if(!settingsPanel.classList.contains('open')) return;
+  if(settingsPanel.contains(e.target)) return;
+  if(e.target.closest('#settingsBtn')) return;
+  settingsPanel.classList.remove('open');
+});
+
+$('#darkRange').addEventListener('input', e => {
+  state.bg.dark = e.target.value / 100;
+  $('#darkVal').textContent = e.target.value + '%';
+  applyBg(); saveState();
+});
+
+$('#blurRange').addEventListener('input', e => {
+  state.bg.blur = +e.target.value;
+  $('#blurVal').textContent = e.target.value + 'px';
+  applyBg(); saveState();
+});
+
+$('#bgUploadBtn').addEventListener('click', () => $('#bgUpload').click());
+
+$('#bgUpload').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  try{
+    const dataUrl = await compressImage(file);
+    state.bg.img = dataUrl;
+    saveState();
+    applyBg();
+  }catch(err){
+    alert('图片读取失败，请换一张试试');
+  }
+  e.target.value = '';
+});
+
+$('#bgClearBtn').addEventListener('click', () => {
+  state.bg.img = null;
+  saveState();
+  applyBg();
+});
+
+$('#resetAllBtn').addEventListener('click', () => {
+  if(!confirm('确定要恢复默认设置吗？（磁贴和搜索引擎也会被重置）')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  OLD_KEYS.forEach(k => localStorage.removeItem(k));
+  location.reload();
+});
+
+function compressImage(file){
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = reject;
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const MAX = 1600;
+        let w = img.width, h = img.height;
+        const scale = Math.min(1, MAX / Math.max(w, h));
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ==================================================================
+   初始化
+================================================================== */
+function init(){
+  loadState();
+  refreshUnits();
+
+  if(!Array.isArray(state.engines) || !state.engines.length){
+    state.engines = JSON.parse(JSON.stringify(DEFAULT_STATE.engines));
+  }
+  if(!Array.isArray(state.tiles) || !state.tiles.length){
+    state.tiles = JSON.parse(JSON.stringify(DEFAULT_STATE.tiles));
+  }
+  if(state.engineIdx >= state.engines.length) state.engineIdx = 0;
+
+  autoLayout(state.tiles);
+  compactGrid();
+
+  applyBg();
+  renderEngineUI();
+  renderEngineMenu();
+  renderTiles();
+  setEditMode(false);
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      refreshUnits();
+      if(!tilePage.classList.contains('hidden')) renderTiles();
+    }, 150);
+  });
+
+  if(window.matchMedia('(min-width: 768px)').matches){
+    setTimeout(() => searchInput.focus(), 100);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
