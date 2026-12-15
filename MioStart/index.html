@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MioStart 澪起始页</title>
-<style>
+<html data-page-node-id="gSccJXVFalmTdjH0Yzflbt" lang="zh-CN">
+<head data-page-node-id="zapzKi7QW0V6T82vkfVmmL">
+<script data-page-node-id="Rruti1DTQ7o4DqzmTchO5V" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="TSUWXs24ucG0xVpAkLpzSi" charset="UTF-8">
+<meta data-page-node-id="HI9pTZDKpFXTCtWdDKZZGR" content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
+<title data-page-node-id="8XAHnZPRT4a4a5gmrtr512" data-pnid-children="Rg4gZSPJawS43SrkmOmwyM">MioStart 澪起始页</title>
+<style data-page-node-id="w4ckXO6MaKVBImlZ7aErg7" data-pnid-children="pgD1wcCv81ddi5MWFwgX1A">
   /* ============ 基础 ============ */
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden}
@@ -170,6 +171,28 @@
   }
   .engine-add:hover{background:rgba(255,255,255,.08)}
 
+  /* 搜索建议下拉 */
+  .suggest-box{
+    position:absolute;top:calc(100% + 6px);left:0;right:0;
+    padding:6px;
+    background:rgba(28,28,32,.95);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;
+    box-shadow:0 16px 50px rgba(0,0,0,.5);
+    display:none;z-index:48;
+  }
+  .suggest-box.open{display:block;animation:pop .16s ease}
+  .suggest-item{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;border-radius:9px;cursor:pointer;
+    font-size:14px;color:#fff;
+  }
+  .suggest-item:hover,.suggest-item.active{background:rgba(255,255,255,.12)}
+  .suggest-item .s-ico{flex-shrink:0;opacity:.55}
+  .suggest-item .s-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .suggest-item .s-arrow{opacity:.35;flex-shrink:0;font-size:12px}
+
   /* ============ 磁贴页 ============ */
   #tilePage{z-index:3}
   #tilePage.hidden{transform:translateY(24px) scale(.985)}
@@ -245,6 +268,49 @@
   .drop-indicator.invalid{
     border-color:rgba(255,90,90,.75);
     background:rgba(255,90,90,.08);
+  }
+
+  .resize-level-label{
+    position:absolute;z-index:55;
+    padding:5px 10px;border-radius:7px;
+    background:rgba(10,10,14,.88);
+    border:1px solid rgba(255,255,255,.18);
+    color:#fff;font-size:12px;font-weight:600;
+    white-space:nowrap;pointer-events:none;
+    transform:translate(-50%,-50%);
+    box-shadow:0 8px 24px rgba(0,0,0,.5);
+    display:none;
+  }
+
+  /* 编辑模式：磁贴尺寸拖动柄 */
+  .tile-resize-handle{
+    position:absolute;right:1px;bottom:1px;
+    width:22px;height:22px;
+    cursor:nwse-resize;z-index:8;
+    border-radius:0 0 4px 0;
+    opacity:0;transition:opacity .16s,background .16s;
+    touch-action:none;
+  }
+  .tile.editable .tile-resize-handle{opacity:.7}
+  .tile.editable:hover .tile-resize-handle,
+  .tile.resizing .tile-resize-handle{opacity:1}
+  .tile-resize-handle::before{
+    content:'';position:absolute;right:3px;bottom:3px;
+    width:12px;height:12px;
+    border-right:2px solid #fff;border-bottom:2px solid #fff;
+    border-radius:0 0 2px 0;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));
+  }
+  .tile-resize-handle::after{
+    content:'';position:absolute;right:7px;bottom:7px;
+    width:7px;height:7px;
+    border-right:2px solid rgba(255,255,255,.7);
+    border-bottom:2px solid rgba(255,255,255,.7);
+  }
+  .tile.resizing{
+    filter:brightness(1.2) !important;
+    box-shadow:0 0 0 2px var(--accent),0 12px 30px rgba(0,0,0,.5) !important;
+    z-index:20;
   }
 
   @keyframes tileEnter{
@@ -394,6 +460,21 @@
   .txt:focus{border-color:var(--accent);background:rgba(255,255,255,.1)}
   .txt::placeholder{color:rgba(255,255,255,.32)}
 
+  .icon-url-row{display:flex;gap:8px}
+  .icon-url-row .txt{flex:1;min-width:0}
+  .btn.mini{width:auto;padding:9px 11px;font-size:12px;white-space:nowrap}
+  .btn.mini:disabled{opacity:.55;cursor:default}
+  .icon-preview{
+    display:flex;align-items:center;gap:10px;
+    margin-top:9px;min-height:48px;padding:6px 8px;
+    border-radius:9px;background:rgba(255,255,255,.04);
+  }
+  .icon-preview img{
+    width:40px;height:40px;object-fit:contain;
+    border-radius:8px;background:rgba(255,255,255,.08);
+  }
+  .icon-preview .ip-tip{font-size:11px;opacity:.45}
+
   .mfield{margin-bottom:16px}
   .mfield > label{display:block;font-size:12px;opacity:.7;margin-bottom:7px}
 
@@ -448,179 +529,181 @@
   }
 </style>
 </head>
-<body>
+<body data-page-node-id="w1JexgromJqtEeb9PK1Cc8">
 
-<div id="bg"></div>
-<div id="dark"></div>
+<div data-page-node-id="jiARUlKyIc9nkklHWE6ftO" id="bg"></div>
+<div data-page-node-id="pE6AfykJzA4XN3Lq3UacE3" id="dark"></div>
 
-<!-- ============ 搜索页 ============ -->
-<section id="searchPage" class="page">
-  <div class="clock" id="clock" title="点击进入磁贴">
-    <div class="clock-time" id="clockTime">00:00</div>
-    <div class="clock-date" id="clockDate"></div>
+<!--pnid:UBDhqueGzWg1cvn5zuQcY3--><!-- ============ 搜索页 ============ -->
+<section data-page-node-id="pPO7Kd5iBMJo4AdxzXGxjg" class="page" id="searchPage">
+  <div data-page-node-id="7zD2F5rrncCIFSLOiQeQJ3" class="clock" id="clock" title="点击进入磁贴">
+    <div data-page-node-id="2jvgBnsqHBHKP9q0kTm2rI" class="clock-time" id="clockTime"><!--pnid:f8ERgKJJ2ISrGNREoaegOm-->00:00</div>
+    <div data-page-node-id="rdNri4kAwrffjbFcTjd0qy" class="clock-date" id="clockDate"></div>
   </div>
 
-  <form class="search-box" id="searchForm" autocomplete="off">
-    <button type="button" class="engine-btn" id="engineBtn">
-      <span class="e-ico" id="engineIco">必</span>
-      <svg class="caret" viewBox="0 0 24 24" width="14" height="14">
-        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round"/>
+  <form data-page-node-id="8kfK6kSa3Jmyg7z8D89jne" autocomplete="off" class="search-box" id="searchForm">
+    <button data-page-node-id="L5TDVvPkducCpYjUH6u68i" class="engine-btn" id="engineBtn" type="button">
+      <span data-page-node-id="9t6GBUSc9DAuFem5ZuPwal" class="e-ico" id="engineIco"><!--pnid:pYcMSY7gCBplJDNfY7d0lV-->必</span>
+      <svg data-page-node-id="zgEnF4o1zMNzsXIR5HTYhL" class="caret" height="14" viewBox="0 0 24 24" width="14">
+        <path data-page-node-id="biNEUTF5oeSTuBPXTz9NZD" d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
       </svg>
     </button>
-    <input type="text" id="searchInput" placeholder="搜索…">
-    <button type="submit" class="search-submit" id="searchSubmit" title="搜索">
-      <svg viewBox="0 0 24 24" width="20" height="20">
-        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
-        <path d="M20 20l-4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <input data-page-node-id="PgsSH44MbI5A6XPCQKYaKf" id="searchInput" placeholder="搜索…" type="text">
+    <button data-page-node-id="qhvx4EhN9D6Ycoh8rKGGWo" class="search-submit" id="searchSubmit" title="搜索" type="submit">
+      <svg data-page-node-id="qvVijLsQTN1EQDRsNTWHdV" height="20" viewBox="0 0 24 24" width="20">
+        <circle data-page-node-id="UsSoJIFon1LQWKOOEP1hcz" cx="11" cy="11" fill="none" r="7" stroke="currentColor" stroke-width="2"/>
+        <path data-page-node-id="OVA7iN1kSeMsy4UXbNrDOF" d="M20 20l-4.5-4.5" stroke="currentColor" stroke-linecap="round" stroke-width="2"/>
       </svg>
     </button>
-    <div class="engine-menu" id="engineMenu"></div>
+    <div data-page-node-id="whuRMhC2W4O5rmR3fon8K4" class="engine-menu" id="engineMenu"></div>
+    <div data-page-node-id="WF2Fapx9fApvdCIQiEO0Tv" class="suggest-box" id="suggestBox"></div>
   </form>
 
-  <div class="hint">点击时钟进入磁贴 · Ctrl + 数字 快速切换搜索引擎</div>
+  <div data-page-node-id="bgrUqixhhoHmoLCUtqP2V3" class="hint"><!--pnid:Z3LtbqjKnJi9oy3KD6VKdM-->点击时钟进入磁贴 · Ctrl + 数字 快速切换搜索引擎</div>
 </section>
 
-<!-- ============ 磁贴页 ============ -->
-<section id="tilePage" class="page hidden">
-  <div id="tileGrid">
-    <div id="tileInner">
-      <div class="drop-indicator" id="dropIndicator"></div>
+<!--pnid:VTAYSTbmQrpOnKiQxyvytk--><!-- ============ 磁贴页 ============ -->
+<section data-page-node-id="WtsIwlK4xGYVn3LqL3S2kg" class="page hidden" id="tilePage">
+  <div data-page-node-id="3yWr0ads869U4vITUT92SV" id="tileGrid">
+    <div data-page-node-id="eRRxN0eNTwsenweWb2unoS" id="tileInner">
+      <div data-page-node-id="q00ftIrNZnEr4lO5cEX4pT" class="drop-indicator" id="dropIndicator"></div>
     </div>
   </div>
 </section>
 
-<!-- ============ 悬浮按钮 ============ -->
-<button id="backBtn" class="hidden" title="返回 (Esc)">
-  <svg viewBox="0 0 24 24" width="20" height="20">
-    <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round"/>
+<!--pnid:cS6WtCMW8AFSegtzinMQmW--><!-- ============ 悬浮按钮 ============ -->
+<button data-page-node-id="NRkBU7UaTYS9RfOlDruWzR" class="hidden" id="backBtn" title="返回 (Esc)">
+  <svg data-page-node-id="Syl7opGJbNukTi2JnoEcCO" height="20" viewBox="0 0 24 24" width="20">
+    <path data-page-node-id="vx2dGdLWGoaxqzCIFLbXjt" d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
   </svg>
 </button>
 
-<div id="topRight">
-  <button id="editBtn" class="round-btn hidden" title="编辑磁贴">
-    <svg viewBox="0 0 24 24" width="19" height="19">
-      <path d="M4 20h4L20 8l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.9"
-            stroke-linejoin="round"/>
+<div data-page-node-id="vX02CbmZwGpdcoj6iatIU7" id="topRight">
+  <button data-page-node-id="hB8ofjhkcRnbn2Ys97DS0N" class="round-btn hidden" id="editBtn" title="编辑磁贴">
+    <svg data-page-node-id="1eLrN3vXngzDwjdIxJ2il7" height="19" viewBox="0 0 24 24" width="19">
+      <path data-page-node-id="X4H1i8MztPsm8fhBC8d6su" d="M4 20h4L20 8l-4-4L4 16z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9"/>
     </svg>
   </button>
-  <button id="settingsBtn" class="round-btn" title="设置">
-    <svg viewBox="0 0 24 24" width="20" height="20">
-      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
-      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"
-            fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  <button data-page-node-id="FmjQufpS33t1DfW9Hlndyg" class="round-btn" id="settingsBtn" title="设置">
+    <svg data-page-node-id="ea1AxIuwXmuI7hRyKxvMvY" height="20" viewBox="0 0 24 24" width="20">
+      <circle data-page-node-id="dgvxVt4isTLPZrwLKfeoB5" cx="12" cy="12" fill="none" r="3" stroke="currentColor" stroke-width="1.9"/>
+      <path data-page-node-id="NL4Motl5DQDVtDlLMT7imB" d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9"/>
     </svg>
   </button>
 </div>
 
-<!-- ============ 设置抽屉 ============ -->
-<div id="settingsPanel">
-  <div class="panel-head">
-    <h3>设置</h3>
-    <button class="panel-close" id="settingsClose" title="收起">✕</button>
+<!--pnid:Ww4Ef3vJte8CQNmlY30NjW--><!-- ============ 设置抽屉 ============ -->
+<div data-page-node-id="fZ3oQbJCtR3bqtCR7S0Z0o" id="settingsPanel">
+  <div data-page-node-id="QRohn1jktkRYzF4x3hAyXg" class="panel-head">
+    <h3 data-page-node-id="Rssr66i82lbcA4aNAIrY7k"><!--pnid:KpH9Wr3W9EJ7oS02OLIFsm-->设置</h3>
+    <button data-page-node-id="uCKeZdBR8JjHPbV4Kg28mg" class="panel-close" id="settingsClose" title="收起"><!--pnid:sstmaetb8hqrPcAAwEuYNr-->✕</button>
   </div>
 
-  <div class="field">
-    <label>背景图片</label>
-    <input type="file" id="bgUpload" accept="image/*" style="display:none">
-    <button class="btn" id="bgUploadBtn">上传图片</button>
-    <button class="btn danger" id="bgClearBtn" style="margin-top:8px">恢复默认背景</button>
+  <div data-page-node-id="Jom323osUIg2NUvCc733PX" class="field">
+    <label data-page-node-id="2iu8cETvqooPJngAVn6Nza"><!--pnid:Qwk35x9ENAZXVfafs4lBnV-->背景图片</label>
+    <input data-page-node-id="d1MpI4dWkdZzUijQai9BSl" accept="image/*" id="bgUpload" type="file" style="display:none">
+    <button data-page-node-id="8qZr3XjP0zyfJBCYrWoBkM" class="btn" id="bgUploadBtn"><!--pnid:rvLFCZKAVY7pzxWIcxx37V-->上传图片</button>
+    <button data-page-node-id="VAvNjV2ifnUdpd5JscJ4Rg" class="btn danger" id="bgClearBtn" style="margin-top:8px"><!--pnid:0LoAYDzlhUM6wajw6WeiLl-->恢复默认背景</button>
   </div>
 
-  <div class="field">
-    <label>压暗程度</label>
-    <div class="field-row">
-      <input type="range" id="darkRange" min="0" max="90" value="35">
-      <span class="val" id="darkVal">35%</span>
-    </div>
-  </div>
-
-  <div class="field">
-    <label>模糊程度</label>
-    <div class="field-row">
-      <input type="range" id="blurRange" min="0" max="24" value="0">
-      <span class="val" id="blurVal">0px</span>
+  <div data-page-node-id="KotfnDCXL43W8rCFJ4etCz" class="field">
+    <label data-page-node-id="PklaGIp4mXR6TzUcp1F9kT"><!--pnid:qC3CbGPNA9Wscc1441pRoZ-->压暗程度</label>
+    <div data-page-node-id="FWKzZeSRD68EAkpxknIauB" class="field-row">
+      <input data-page-node-id="nUKjlLZNDZ5uYTBZDtZTSj" id="darkRange" max="90" min="0" type="range" value="35">
+      <span data-page-node-id="uVZdqYT9SUycW6L1dFBAFV" class="val" id="darkVal"><!--pnid:0ozr0ypt0Lh8cuSc4OKiVn-->35%</span>
     </div>
   </div>
 
-  <div class="field">
-    <label>其它</label>
-    <button class="btn" id="resetAllBtn">恢复默认设置</button>
+  <div data-page-node-id="rGTpA5d3aqzP42T88B2Mtf" class="field">
+    <label data-page-node-id="o75iZnXt2QHskCobsFFb8E"><!--pnid:7mNngfRWHi0k4MaQfzIUAK-->模糊程度</label>
+    <div data-page-node-id="GuBvNUakWVjqafwaU5gr5x" class="field-row">
+      <input data-page-node-id="cduDvJ4irWrAWDF5l7yHjI" id="blurRange" max="24" min="0" type="range" value="0">
+      <span data-page-node-id="bIgYgLQygiX76BnYbf8D6k" class="val" id="blurVal"><!--pnid:p3waHIsWB2WiidklqLkmpb-->0px</span>
+    </div>
   </div>
-</div>
 
-<!-- ============ 磁贴编辑弹窗 ============ -->
-<div class="modal" id="tileModal">
-  <div class="modal-box">
-    <h3 id="tileModalTitle">编辑磁贴</h3>
-
-    <div class="mfield">
-      <label>标题</label>
-      <input type="text" class="txt" id="tTitle" placeholder="例如：哔哩哔哩">
-    </div>
-
-    <div class="mfield">
-      <label>跳转地址</label>
-      <input type="text" class="txt" id="tUrl" placeholder="https://example.com">
-    </div>
-
-    <div class="mfield">
-      <label>图标（图标库）</label>
-      <div class="icon-grid" id="iconGrid"></div>
-    </div>
-
-    <div class="mfield">
-      <label>或使用图标 URL（填写后优先使用）</label>
-      <input type="text" class="txt" id="tIconUrl" placeholder="https://.../icon.png">
-    </div>
-
-    <div class="mfield">
-      <label>主题颜色</label>
-      <div class="color-row" id="colorRow"></div>
-    </div>
-
-    <div class="mfield">
-      <label>磁贴尺寸</label>
-      <div class="size-row" id="sizeRow"></div>
-    </div>
-
-    <div class="modal-actions">
-      <button class="btn danger" id="tDelete">删除</button>
-      <button class="btn" id="tCancel">取消</button>
-      <button class="btn primary" id="tSave">保存</button>
-    </div>
+  <div data-page-node-id="wa8nR15nYuMB3EbNKC5meb" class="field">
+    <label data-page-node-id="ed0uZAqAd4w3WjBnOlk3Tf"><!--pnid:Qnt00kenVCTYq1tniorUJJ-->其它</label>
+    <button data-page-node-id="757rph3JjfhyruRNonSz6k" class="btn" id="resetAllBtn"><!--pnid:XIcpldpJtqx4nMuZIJfxyn-->恢复默认设置</button>
   </div>
 </div>
 
-<!-- ============ 添加搜索引擎弹窗 ============ -->
-<div class="modal" id="engineModal">
-  <div class="modal-box" style="width:420px">
-    <h3>添加搜索引擎</h3>
+<!--pnid:oQejKVZwFZnxd5I3YLhHqW--><!-- ============ 磁贴编辑弹窗 ============ -->
+<div data-page-node-id="JTWOjjPrKxFYX8NkS8EGa0" class="modal" id="tileModal">
+  <div data-page-node-id="D2h6Or2XFfhwwBfe7pfDDa" class="modal-box">
+    <h3 data-page-node-id="BguTkfyn3YQeMx0vnLucAr" id="tileModalTitle"><!--pnid:m3GsUnnTi1SVw5gyehYwXD-->编辑磁贴</h3>
 
-    <div class="mfield">
-      <label>名称</label>
-      <input type="text" class="txt" id="enName" placeholder="例如：DuckDuckGo">
+    <div data-page-node-id="6BGKmIUnDbt9CNCwFORN2R" class="mfield">
+      <label data-page-node-id="mciXsGZdZGOAgS8OpAt7B7"><!--pnid:j62Jlneq89x26dotsoRstI-->标题</label>
+      <input data-page-node-id="t6avMJ86KIUA7Xg9b4gG96" class="txt" id="tTitle" placeholder="例如：哔哩哔哩" type="text">
     </div>
 
-    <div class="mfield">
-      <label>搜索地址（使用 %s 作为关键词占位符）</label>
-      <input type="text" class="txt" id="enUrl" placeholder="https://duckduckgo.com/?q=%s">
+    <div data-page-node-id="NCYIJCNwta5rv2fQeK4xK6" class="mfield">
+      <label data-page-node-id="wRHpuDWzXKUa4PDnq83KH1"><!--pnid:bZlnnUy78pwbsaOWkz1MOo-->跳转地址</label>
+      <input data-page-node-id="6j4edcuA55d5IMKsUPzkYh" class="txt" id="tUrl" placeholder="https://example.com" type="text">
     </div>
 
-    <div class="mfield">
-      <label>标识颜色</label>
-      <div class="color-row" id="enColorRow"></div>
+    <div data-page-node-id="SmCCDrJ5xt5Eo7sYyrFkgt" class="mfield">
+      <label data-page-node-id="zi47qi34w1Osbp097Wd6jF"><!--pnid:IxnPftKVVrU3wZwGKGdULR-->图标（图标库）</label>
+      <div data-page-node-id="xMM2wrDrMBYZKK9iwaN6Lg" class="icon-grid" id="iconGrid"></div>
     </div>
 
-    <div class="modal-actions">
-      <button class="btn" id="enCancel">取消</button>
-      <button class="btn primary" id="enSave">添加</button>
+    <div data-page-node-id="DGhCkVAKkg06sTo3dg7pLm" class="mfield">
+      <label data-page-node-id="Qqby7iv4c3RnTw0bUzPThR"><!--pnid:zsAd6zBKuz45XHdxVZB5Hw-->或使用图标 URL（填写后优先使用）</label>
+      <div data-page-node-id="ZDSonZY7ElN5OAtIWFDurE" class="icon-url-row">
+        <input data-page-node-id="WKR5uZDVb4CWHWkieziTJy" class="txt" id="tIconUrl" placeholder="https://.../icon.png" type="text">
+        <button data-page-node-id="ZyTaBQLnsYcTVkvOfzyccf" class="btn mini" id="fetchFaviconBtn" title="从跳转地址获取网站图标" type="button"><!--pnid:t8XVf2WEpFiijJplQx75lF-->获取网站图标</button>
+      </div>
+      <div data-page-node-id="CgugPjg0h6E848iRmkEbUf" class="icon-preview" id="iconPreview"><span data-page-node-id="I5jR1gflJzKhIzWvVcZ68A" class="ip-tip"><!--pnid:fAGK2LupGHfz7lO2yyGB6u-->图标预览</span></div>
+    </div>
+
+    <div data-page-node-id="b7RcC5JXoPg5MzhFPXriIS" class="mfield">
+      <label data-page-node-id="U1WhfQj9yyh25moEngsHUG"><!--pnid:9ADgnVwMYSh7AM7ajr7Y7M-->主题颜色</label>
+      <div data-page-node-id="gYZQJT0Q1z2jej1Ye3chr5" class="color-row" id="colorRow"></div>
+      <button data-page-node-id="V005NEQ4BZpzkPXCTHaORQ" class="btn mini" id="extractColorBtn" title="从当前图标中提取主色并生成配色" type="button" style="margin-top:10px; display:none"><!--pnid:qauA4NuXcTR3mfXuXXt4kP-->从图标提取主色</button>
+    </div>
+
+    <div data-page-node-id="deCxip1JFia8OFt6JnxBL5" class="mfield">
+      <label data-page-node-id="jFPchb98UBpuW2yT70dhfQ"><!--pnid:fXNhDcDyUci6KnNvxRAbtY-->磁贴尺寸</label>
+      <div data-page-node-id="ZT9K7lHk61brNbceMmkUqG" class="size-row" id="sizeRow"></div>
+    </div>
+
+    <div data-page-node-id="7ygkDydzs11AvfinApjcEb" class="modal-actions">
+      <button data-page-node-id="dUynZ8rGZCUNZSAqoqlZa5" class="btn danger" id="tDelete"><!--pnid:5I4OG7ySzp2lK3SlFrOhri-->删除</button>
+      <button data-page-node-id="AtKgGkphRES7dK8eQ1CSfH" class="btn" id="tCancel"><!--pnid:nUaE4xT1KvHjurQdRdJ4IY-->取消</button>
+      <button data-page-node-id="L39sIvJOw1P9VMNfhBZrD9" class="btn primary" id="tSave"><!--pnid:ssi2vFBylafy2BX0zV2Him-->保存</button>
     </div>
   </div>
 </div>
 
-<script>
+<!--pnid:9WqNIl5qGQFbkJLT7rEI0C--><!-- ============ 添加搜索引擎弹窗 ============ -->
+<div data-page-node-id="vRC7QWN9iBlfu7im1gnS26" class="modal" id="engineModal">
+  <div data-page-node-id="qRqFRlGj2PUj4TiETWhGYL" class="modal-box" style="width:420px">
+    <h3 data-page-node-id="cMRSeTdOJbBntR6rbJHnyW"><!--pnid:czP0aVUy2ts0lnEA8WBfYK-->添加搜索引擎</h3>
+
+    <div data-page-node-id="3JuDYP1W5do3NswwVO6vw7" class="mfield">
+      <label data-page-node-id="0FyogyKwGkdnSe0mc8Za3w"><!--pnid:GcCZkvii0W20cR7kTdur5k-->名称</label>
+      <input data-page-node-id="Xo0U78SRMZydBYJY4fa4vo" class="txt" id="enName" placeholder="例如：DuckDuckGo" type="text">
+    </div>
+
+    <div data-page-node-id="TbNI8MJ58QJEoqztAWg9oA" class="mfield">
+      <label data-page-node-id="FkhqoOSE2OqQlhgRKFh1hy"><!--pnid:ii4i65ssjsHjJFKbFCr3HQ-->搜索地址（使用 %s 作为关键词占位符）</label>
+      <input data-page-node-id="IVtwTUKsRDvLeDv1f00nKl" class="txt" id="enUrl" placeholder="https://duckduckgo.com/?q=%s" type="text">
+    </div>
+
+    <div data-page-node-id="y2Hv7cbHX7plqGQB5AIUrz" class="mfield">
+      <label data-page-node-id="0vu89yF8J9Uhjaow92QaGp"><!--pnid:Tz3mDmwjXdmulAuEVwjDbq-->标识颜色</label>
+      <div data-page-node-id="6UFTDXKDnXG7lUPzXeO42w" class="color-row" id="enColorRow"></div>
+    </div>
+
+    <div data-page-node-id="hnV81u3HUmoXBQDVAY2VUA" class="modal-actions">
+      <button data-page-node-id="3ZoMl1Ins5n8LVfuDnm278" class="btn" id="enCancel"><!--pnid:Qp1T4glnE8YJO8ZxNtpcJL-->取消</button>
+      <button data-page-node-id="EsLpdCyDVFpnvb6Dn8vTKB" class="btn primary" id="enSave"><!--pnid:bCYsNgsocVpJRktI96UE3Q-->添加</button>
+    </div>
+  </div>
+</div>
+
+<script data-page-node-id="9NNcaiJuQLoh9RirzZEYjo" data-pnid-children="LDhjKtukQB0bN7lqyEif2m">
 /* ==================================================================
    工具
 ================================================================== */
@@ -706,7 +789,10 @@ function loadState(){
       const s = JSON.parse(raw);
       if(s.engines && s.engines.length) state.engines = s.engines;
       if(typeof s.engineIdx === 'number') state.engineIdx = s.engineIdx;
-      if(Array.isArray(s.tiles)) state.tiles = s.tiles;
+      if(Array.isArray(s.tiles)){
+        /* 清理旧版拖动柄写入的自定义尺寸，回归五种预设 */
+        state.tiles = s.tiles.map(t => { delete t.cols; delete t.rows; return t; });
+      }
       if(s.bg) state.bg = Object.assign({}, DEFAULT_STATE.bg, s.bg);
       return;
     }
@@ -740,6 +826,11 @@ const SIZE_UNITS = {
   large:  { cols: 4, rows: 4 }
 };
 
+/* 磁贴尺寸恒定取自五种预设：small / medium / wide / tall / large */
+function getTileSize(tile){
+  return SIZE_UNITS[tile && tile.size] || SIZE_UNITS.medium;
+}
+
 let cachedUnits = { u: 56, gap: 8 };
 function refreshUnits(){
   const cs = getComputedStyle(document.documentElement);
@@ -751,7 +842,7 @@ function refreshUnits(){
 function getUnits(){ return cachedUnits; }
 
 function getTileRect(tile, units){
-  const size = SIZE_UNITS[tile.size] || SIZE_UNITS.medium;
+  const size = getTileSize(tile);
   const { u, gap } = units;
   return {
     left: PAD_X + tile.x * (u + gap),
@@ -777,7 +868,7 @@ function autoLayout(tiles){
     );
   }
   tiles.forEach(t => {
-    const size = SIZE_UNITS[t.size] || SIZE_UNITS.medium;
+    const size = getTileSize(t);
     if (typeof t.x === 'number' && typeof t.y === 'number' &&
         t.x >= 0 && t.y >= 0 && isFree(t.x, t.y, size.cols, size.rows)){
       occupied.push({ x: t.x, y: t.y, cols: size.cols, rows: size.rows });
@@ -803,7 +894,7 @@ function compactGrid(){
   const usedCols = new Set();
   const usedRows = new Set();
   tiles.forEach(t => {
-    const s = SIZE_UNITS[t.size] || SIZE_UNITS.medium;
+    const s = getTileSize(t);
     for (let c = t.x; c < t.x + s.cols; c++) usedCols.add(c);
     for (let r = t.y; r < t.y + s.rows; r++) usedRows.add(r);
   });
@@ -830,9 +921,9 @@ function compactGrid(){
 }
 
 function findFreePosition(size, tiles){
-  const su = SIZE_UNITS[size] || SIZE_UNITS.medium;
+  const su = getTileSize({ size });
   const occupied = tiles.map(t => {
-    const s = SIZE_UNITS[t.size] || SIZE_UNITS.medium;
+    const s = getTileSize(t);
     return { x: t.x, y: t.y, cols: s.cols, rows: s.rows };
   });
   for (let y = 0; y < 100; y++){
@@ -935,7 +1026,10 @@ engineMenu.addEventListener('click', e => {
   if(e.target.closest('#engineAdd')){ engineMenu.classList.remove('open'); openEngineModal(); }
 });
 
-document.addEventListener('click', () => engineMenu.classList.remove('open'));
+document.addEventListener('click', e => {
+  engineMenu.classList.remove('open');
+  if(!e.target.closest('#searchForm')) closeSuggest();
+});
 
 $('#searchForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -955,6 +1049,121 @@ $('#searchForm').addEventListener('submit', e => {
   window.location.href = url;
 });
 
+/* ============ 搜索智能建议（Bing，与当前引擎无关） ============
+   接口：https://api.bing.com/qsonhs.aspx?type=cb&q=CONTENT&cb=window.bing.sug
+   返回 JSONP：window.bing.sug({"AS":{"Results":[{"Suggests":{"Suggestion":[{"Txt":"..."}]}}]}})
+================================================================= */
+const suggestBox = $('#suggestBox');
+let suggestTimer = null;
+let suggestScript = null;
+let suggestions = [];
+let suggestIndex = -1;
+
+window.bing = window.bing || {};
+window.bing.sug = function(data){
+  let arr = [];
+  try{
+    const results = data && data.AS && data.AS.Results;
+    if(results && results.length){
+      const s0 = results[0].Suggests;
+      /* 兼容两种结构：Suggests 为数组，或 Suggests.Suggestion */
+      const sug = Array.isArray(s0) ? s0 : (s0 && s0.Suggestion);
+      if(sug){
+        const list = Array.isArray(sug) ? sug : [sug];
+        arr = list
+          .map(s => String((s && s.Txt) || '').replace(/<[^>]*>/g, '').trim())
+          .filter(Boolean);
+      }
+    }
+  }catch(e){ /* 数据结构异常时忽略 */ }
+  renderSuggestions(arr);
+};
+
+function renderSuggestions(arr){
+  suggestions = arr.slice(0, 10);
+  suggestIndex = -1;
+  if(!suggestions.length){ closeSuggest(); return; }
+  suggestBox.innerHTML = suggestions.map((s, i) => `
+    <div class="suggest-item" data-idx="${i}">
+      <svg class="s-ico" viewBox="0 0 24 24" width="15" height="15">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20l-4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="s-text">${esc(s)}</span>
+      <span class="s-arrow">↵</span>
+    </div>
+  `).join('');
+  suggestBox.classList.add('open');
+}
+
+function fetchSuggestions(q){
+  if(suggestScript) suggestScript.remove();
+  const script = document.createElement('script');
+  suggestScript = script;
+  script.src = 'https://api.bing.com/qsonhs.aspx?type=cb&q='
+             + encodeURIComponent(q) + '&cb=window.bing.sug';
+  script.onerror = () => closeSuggest();
+  document.body.appendChild(script);
+}
+
+function closeSuggest(){
+  suggestBox.classList.remove('open');
+  suggestBox.innerHTML = '';
+  suggestions = [];
+  suggestIndex = -1;
+  clearTimeout(suggestTimer);
+  if(suggestScript){ suggestScript.remove(); suggestScript = null; }
+}
+
+function setSuggestActive(i){
+  suggestIndex = i;
+  suggestBox.querySelectorAll('.suggest-item').forEach((el, idx) => {
+    el.classList.toggle('active', idx === i);
+  });
+}
+
+function applySuggestion(i){
+  const s = suggestions[i];
+  if(s == null) return;
+  searchInput.value = s;
+  closeSuggest();
+  searchInput.focus();
+  $('#searchForm').requestSubmit();
+}
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  clearTimeout(suggestTimer);
+  if(!q){ closeSuggest(); return; }
+  suggestTimer = setTimeout(() => fetchSuggestions(q), 220);
+});
+
+searchInput.addEventListener('keydown', e => {
+  if(!suggestBox.classList.contains('open') || !suggestions.length) return;
+  if(e.key === 'ArrowDown'){
+    e.preventDefault();
+    setSuggestActive((suggestIndex + 1) % suggestions.length);
+  }else if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    setSuggestActive((suggestIndex - 1 + suggestions.length) % suggestions.length);
+  }else if(e.key === 'Enter'){
+    e.preventDefault();
+    applySuggestion(suggestIndex >= 0 ? suggestIndex : 0);
+  }else if(e.key === 'Escape'){
+    e.preventDefault();
+    e.stopPropagation();
+    closeSuggest();
+  }
+});
+
+/* 用 mousedown 抢在 blur/外部点击关闭之前处理 */
+suggestBox.addEventListener('mousedown', e => {
+  const item = e.target.closest('.suggest-item');
+  if(!item) return;
+  e.preventDefault();
+  applySuggestion(+item.dataset.idx);
+});
+
 document.addEventListener('keydown', e => {
   if((e.ctrlKey || e.metaKey) && !e.altKey && /^[1-9]$/.test(e.key)){
     const idx = parseInt(e.key,10) - 1;
@@ -964,9 +1173,11 @@ document.addEventListener('keydown', e => {
     }
   }
   if(e.key === 'Escape'){
+    if(suggestBox.classList.contains('open')){ closeSuggest(); return; }
     if($('#tileModal').classList.contains('open')){ closeTileModal(); return; }
     if($('#engineModal').classList.contains('open')){ closeEngineModal(); return; }
     if($('#settingsPanel').classList.contains('open')){ $('#settingsPanel').classList.remove('open'); return; }
+    if(resizeState){ cancelResize(); return; }
     if(dragState){ cancelDrag(); return; }
     if(!$('#tilePage').classList.contains('hidden')) showSearchPage();
   }
@@ -986,6 +1197,7 @@ const editBtn    = $('#editBtn');
 let editMode = false;
 
 function showTilesPage(){
+  closeSuggest();
   searchPage.classList.add('hidden');
   tilePage.classList.remove('hidden');
   backBtn.classList.remove('hidden');
@@ -1012,6 +1224,9 @@ backBtn.addEventListener('click', showSearchPage);
 const grid = $('#tileGrid');
 const inner = $('#tileInner');
 const dropIndicator = $('#dropIndicator');
+const resizeLabel = document.createElement('div');
+resizeLabel.className = 'resize-level-label';
+inner.appendChild(resizeLabel);
 
 const SIZE_MAP = {
   small:{label:'小'},
@@ -1050,6 +1265,7 @@ function renderTiles(){
     el.innerHTML = `
       <div class="tile-icon">${iconHtml}</div>
       <div class="tile-title">${esc(t.title || '未命名')}</div>
+      ${editMode ? '<div class="tile-resize-handle" title="拖动调整磁贴大小"></div>' : ''}
     `;
     inner.appendChild(el);
   });
@@ -1151,6 +1367,7 @@ grid.addEventListener('click', e => {
    拖拽 —— 自由网格定位
 ================================================================== */
 let dragState = null;
+let resizeState = null;
 let pressState = null;
 let longPressTimer = null;
 let pointerRAF = null;
@@ -1163,7 +1380,15 @@ const MOVE_THRESHOLD = 8;
 grid.addEventListener('pointerdown', e => {
   if(!editMode) return;
   if(e.pointerType === 'mouse' && e.button !== 0) return;
-  if(dragState) return;
+  if(dragState || resizeState) return;
+
+  const handle = e.target.closest('.tile-resize-handle');
+  if(handle){
+    e.preventDefault();
+    e.stopPropagation();
+    startResize(handle.closest('.tile'), e.clientX, e.clientY);
+    return;
+  }
 
   const tileEl = e.target.closest('.tile');
   if(!tileEl) return;
@@ -1188,6 +1413,11 @@ grid.addEventListener('pointerdown', e => {
 });
 
 document.addEventListener('pointermove', e => {
+  if(resizeState){
+    if(e.cancelable) e.preventDefault();
+    updateResize(e.clientX, e.clientY);
+    return;
+  }
   if(dragState){
     if(e.cancelable) e.preventDefault();
     queueDragUpdate(e.clientX, e.clientY);
@@ -1218,12 +1448,13 @@ document.addEventListener('pointermove', e => {
 }, { passive: false });
 
 document.addEventListener('touchmove', e => {
-  if(dragState && e.cancelable) e.preventDefault();
-}, { passive: false });
+  if((dragState || resizeState) && e.cancelable) e.preventDefault();
+}, { passive:false });
 
 document.addEventListener('pointerup', () => {
   clearTimeout(longPressTimer);
   longPressTimer = null;
+  if(resizeState){ finishResize(); return; }
   if(dragState){ finishDrag(); return; }
   if(pressState) pressState = null;
 });
@@ -1231,6 +1462,7 @@ document.addEventListener('pointerup', () => {
 document.addEventListener('pointercancel', () => {
   clearTimeout(longPressTimer);
   longPressTimer = null;
+  if(resizeState){ cancelResize(); return; }
   if(dragState) finishDrag();
   pressState = null;
 });
@@ -1310,7 +1542,7 @@ function updateDropTarget(){
   gx = Math.max(0, gx);
   gy = Math.max(0, gy);
 
-  const size = SIZE_UNITS[d.tile.size] || SIZE_UNITS.medium;
+  const size = getTileSize(d.tile);
   const maxRows = getMaxVisibleRows(units);
   const maxY = Math.max(0, maxRows - size.rows);
   gy = Math.min(gy, maxY);
@@ -1320,7 +1552,7 @@ function updateDropTarget(){
 
   const others = state.tiles.filter(t => t.id !== d.tile.id);
   const occupied = others.some(t => {
-    const ts = SIZE_UNITS[t.size] || SIZE_UNITS.medium;
+    const ts = getTileSize(t);
     return gx < t.x + ts.cols && gx + size.cols > t.x &&
            gy < t.y + ts.rows && gy + size.rows > t.y;
   });
@@ -1396,6 +1628,124 @@ function autoScrollLoop(){
 }
 
 /* ==================================================================
+   尺寸拖动柄 —— 在五种预设间切换（与编辑弹窗的尺寸选项一致）
+   small(1×1) → medium(2×2) → wide(4×2)/tall(2×4) → large(4×4)
+   拖动距离决定"档位"，拖动方向决定中间档是「横向」还是「纵向」
+================================================================== */
+const SIZE_LEVEL  = { small:0, medium:1, wide:2, tall:2, large:3 };
+const SIZE_LABEL  = { small:'小 1×1', medium:'中 2×2', wide:'横向 4×2', tall:'纵向 2×4', large:'大 4×4' };
+const LEVEL_SIZES = [
+  ['small'],
+  ['medium'],
+  ['wide','tall'],
+  ['large']
+];
+
+function levelToSize(level, horizontal){
+  if(level === 2) return horizontal ? 'wide' : 'tall';
+  return LEVEL_SIZES[level][0];
+}
+
+function startResize(tileEl, clientX, clientY){
+  if(!tileEl) return;
+  const tile = state.tiles.find(t => t.id === tileEl.dataset.id);
+  if(!tile) return;
+
+  const level = SIZE_LEVEL[tile.size] != null ? SIZE_LEVEL[tile.size] : 1;
+  resizeState = {
+    tile, tileEl,
+    startX: clientX, startY: clientY,
+    startLevel: level,
+    level, size: tile.size,
+    others: state.tiles.filter(t => t.id !== tile.id),
+    conflict: false
+  };
+  tileEl.classList.add('resizing');
+  if(navigator.vibrate) navigator.vibrate(6);
+  updateResize(clientX, clientY);
+}
+
+function updateResize(clientX, clientY){
+  const r = resizeState;
+  if(!r) return;
+  const step = getUnits().u + getUnits().gap;
+  const dx = clientX - r.startX;
+  const dy = clientY - r.startY;
+  /* 主轴：水平为主选「横向」，垂直为主选「纵向」 */
+  const horizontal = Math.abs(dx) >= Math.abs(dy);
+  const main = horizontal ? dx : dy;
+  const shift = Math.round(main / (step * 1.3));
+  const level = Math.min(LEVEL_SIZES.length - 1, Math.max(0, r.startLevel + shift));
+  const size = levelToSize(level, horizontal);
+  r.level = level;
+  r.size = size;
+
+  const sz = SIZE_UNITS[size];
+  const rect = getTileRect({ size, x:r.tile.x, y:r.tile.y }, getUnits());
+  r.tileEl.style.width  = rect.width  + 'px';
+  r.tileEl.style.height = rect.height + 'px';
+
+  dropIndicator.style.left   = rect.left + 'px';
+  dropIndicator.style.top    = rect.top + 'px';
+  dropIndicator.style.width  = rect.width + 'px';
+  dropIndicator.style.height = rect.height + 'px';
+  dropIndicator.style.display = 'block';
+
+  const conflict = r.others.some(o => {
+    const os = getTileSize(o);
+    return r.tile.x < o.x + os.cols && r.tile.x + sz.cols > o.x &&
+           r.tile.y < o.y + os.rows && r.tile.y + sz.rows > o.y;
+  });
+  r.conflict = conflict;
+  dropIndicator.classList.toggle('invalid', conflict);
+
+  if(!resizeLabel.textContent || resizeLabel.textContent !== SIZE_LABEL[size]){
+    resizeLabel.textContent = SIZE_LABEL[size];
+  }
+  resizeLabel.style.left = (rect.left + rect.width / 2) + 'px';
+  resizeLabel.style.top  = (rect.top + rect.height / 2) + 'px';
+  resizeLabel.style.display = 'block';
+}
+
+function finishResize(){
+  const r = resizeState;
+  if(!r) return;
+  resizeState = null;
+  r.tileEl.classList.remove('resizing');
+  dropIndicator.style.display = 'none';
+  dropIndicator.classList.remove('invalid');
+  resizeLabel.style.display = 'none';
+
+  if(r.size && r.size !== r.tile.size){
+    r.tile.size = r.size;          /* 只写预设名，编辑弹窗尺寸选项同步 */
+    delete r.tile.cols; delete r.tile.rows;
+    /* 与编辑弹窗一致：放不下就挪到空位，保证拖动总是生效 */
+    if(r.conflict){
+      const pos = findFreePosition(r.size, r.others);
+      r.tile.x = pos.x;
+      r.tile.y = pos.y;
+    }
+  }
+  compactGrid();
+  saveState();
+  renderTiles();
+
+  suppressClick = true;
+  setTimeout(() => { suppressClick = false; }, 320);
+}
+
+function cancelResize(){
+  const r = resizeState;
+  if(!r) return;
+  resizeState = null;
+  r.tileEl.classList.remove('resizing');
+  dropIndicator.style.display = 'none';
+  dropIndicator.classList.remove('invalid');
+  resizeLabel.style.display = 'none';
+  renderTiles();
+}
+
+/* ==================================================================
    编辑模式
 ================================================================== */
 function setEditMode(v){
@@ -1406,6 +1756,7 @@ function setEditMode(v){
     pressState = null;
     clearTimeout(longPressTimer);
     longPressTimer = null;
+    if(resizeState) cancelResize();
     if(dragState) cancelDrag();
   }
   renderTiles();
@@ -1435,13 +1786,17 @@ $('#iconGrid').addEventListener('click', e => {
   curIcon = o.dataset.icon;
   $('#tIconUrl').value = '';
   renderIconGrid();
+  refreshIconDependentUI();
 });
 
 function renderColorRow(sel){
   const box = $('#colorRow');
+  const custom = !COLORS.some(c => String(c).toLowerCase() === String(sel).toLowerCase());
   box.innerHTML = COLORS.map(c =>
     `<div class="color-opt ${c===sel?'sel':''}" data-color="${c}" style="background:${c}"></div>`
-  ).join('') + `<input type="color" id="tColorPicker" value="${sel}">`;
+  ).join('')
+    + (custom ? `<div class="color-opt sel" data-color="${sel}" style="background:${sel}" title="提取的颜色"></div>` : '')
+    + `<input type="color" id="tColorPicker" value="${sel}">`;
   const picker = $('#tColorPicker');
   picker.addEventListener('input', ev => {
     curColor = ev.target.value;
@@ -1470,6 +1825,273 @@ $('#sizeRow').addEventListener('click', e => {
   renderSizeRow(curSize);
 });
 
+/* ============ 图标 URL 相关的联动 UI ============
+   - 跳转地址非空时显示「获取网站图标」
+   - 使用图标 URL（非图标库图标）时显示「从图标提取主色」
+================================================= */
+function refreshIconDependentUI(){
+  const hasUrl = !!$('#tUrl').value.trim();
+  const iconUrl = $('#tIconUrl').value.trim();
+  $('#fetchFaviconBtn').style.display = hasUrl ? '' : 'none';
+  $('#extractColorBtn').style.display = iconUrl ? '' : 'none';
+  renderIconPreview(iconUrl);
+}
+
+function renderIconPreview(url){
+  const box = $('#iconPreview');
+  box.innerHTML = '<span class="ip-tip">图标预览</span>';
+  if(!url) return;
+  const img = new Image();
+  img.onload = () => { box.innerHTML = ''; box.appendChild(img); };
+  img.onerror = () => { box.innerHTML = '<span class="ip-tip">图标加载失败</span>'; };
+  img.src = url;
+}
+
+/* 图标聚合服务：均返回 CORS 头，可画到 canvas 转成内联 data URL。
+   内联后可稳定显示（不依赖外站/被墙），取色也不会污染 canvas。
+   已移除 Google s2（国内不可达，且无 CORS，是显示失败+取色报错的根源）。 */
+function iconServiceUrls(hostname){
+  return [
+    'https://unavatar.io/' + encodeURIComponent(hostname),
+    'https://favicone.com/' + encodeURIComponent(hostname) + '?size=64',
+    'https://favicon.im/' + encodeURIComponent(hostname)
+  ];
+}
+
+/* 用 crossOrigin 加载图片并转成 data URL（同源内联，显示与取色都可靠） */
+function loadImageCors(url, timeoutMs){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    let settled = false;
+    const done = (ok, val) => {
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      ok ? resolve(val) : reject(new Error(val));
+    };
+    img.onload  = () => img.naturalWidth ? done(true, img) : done(false, 'empty');
+    img.onerror = () => done(false, 'load failed');
+    const timer = setTimeout(() => done(false, 'timeout'), timeoutMs || 8000);
+    img.src = url;
+  });
+}
+
+/* 获取网站图标：优先 CORS 服务转成内联 data URL；全部失败再退回直链 favicon.ico（仅保证显示） */
+function fetchSiteIcon(){
+  const raw = $('#tUrl').value.trim();
+  if(!raw){ alert('请先填写跳转地址'); return; }
+  const full = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+  let u;
+  try{ u = new URL(full); }
+  catch(e){ alert('网址格式不正确'); return; }
+
+  const btn = $('#fetchFaviconBtn');
+  const oldText = btn.textContent;
+  btn.textContent = '获取中…'; btn.disabled = true;
+
+  const services = iconServiceUrls(u.hostname);
+
+  /* 第一步：CORS 服务逐个尝试，成功即内联 */
+  tryCorsServices(services, 0, dataUrl => {
+    $('#tIconUrl').value = dataUrl;
+    renderIconGrid();
+    refreshIconDependentUI();
+    btn.textContent = '✓ 已获取(内嵌)';
+    btn.disabled = false;
+  }, () => {
+    /* 第二步：CORS 服务都不行，退回直链 favicon.ico（能显示，但取色可能受限） */
+    tryImageCandidates([u.origin + '/favicon.ico'], 0, picked => {
+      $('#tIconUrl').value = picked;
+      renderIconGrid();
+      refreshIconDependentUI();
+      btn.textContent = '✓ 已获取';
+      btn.disabled = false;
+    }, () => {
+      btn.textContent = oldText;
+      btn.disabled = false;
+      alert('未能获取该网站的图标，请手动填写图标 URL');
+    }, () => {});
+  });
+}
+
+function tryCorsServices(list, i, ok, fail){
+  if(i >= list.length){ fail(); return; }
+  loadImageCors(list[i], 8000).then(img => {
+    const data = imageToDataUrl(img);
+    ok(data);
+  }).catch(() => tryCorsServices(list, i + 1, ok, fail));
+}
+
+function imageToDataUrl(img){
+  const data = imageToDataUrlSafe(img);
+  return data || img.src;   /* 极端情况退回原 URL，至少能显示 */
+}
+
+function imageToDataUrlSafe(img){
+  const s = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = s;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, s, s);
+  try{ return canvas.toDataURL('image/png'); }catch(e){ return null; }
+}
+
+function tryImageCandidates(list, i, ok, fail, done){
+  if(i >= list.length){ done(); fail(); return; }
+  const img = new Image();       /* 不带 crossOrigin，仅保证跨域也能显示 */
+  let settled = false;
+  const finish = success => {
+    if(settled) return;
+    settled = true;
+    clearTimeout(timer);
+    if(success){ done(); ok(list[i]); }
+    else tryImageCandidates(list, i + 1, ok, fail, done);
+  };
+  img.onload = () => finish(true);
+  img.onerror = () => finish(false);
+  const timer = setTimeout(() => finish(false), 7000);
+  img.src = list[i];
+}
+
+/* ============ 从图标提取主色并生成风格化配色 ============
+   内联 data: URL 直接取色（同源、无污染）。
+   跨域 http 图：先走 CORS 服务转成内联再取色，避免 canvas 污染报错。 */
+function loadImageForColor(url){
+  const isInline = /^data:/i.test(url);
+  if(isInline) return loadImageCors(url, 8000).catch(() => loadPlainImage(url));
+
+  /* 跨域图：尝试用 CORS 服务重新获取该域名图标并内联 */
+  let host = '';
+  try{ host = new URL(/^https?:/i.test(url) ? url : location.href).hostname; }catch(e){}
+  if(host){
+    return tryHostToInline(host).catch(() =>
+      /* 最后兜底：直接带 crossOrigin 加载，若服务支持 CORS 也能取色 */
+      loadImageCors(url, 8000)
+    );
+  }
+  return loadImageCors(url, 8000);
+}
+
+/* 从域名经 CORS 服务拿到可内联图标 */
+function tryHostToInline(host){
+  return new Promise((resolve, reject) => {
+    tryCorsServices(iconServiceUrls(host), 0,
+      data => loadPlainImage(data).then(resolve, reject),
+      () => reject(new Error('no cors icon'))
+    );
+  });
+}
+
+/* 不带 crossOrigin 加载（内联 data URL 用，同源不受污染） */
+function loadPlainImage(url){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    let settled = false;
+    const done = (ok, msg) => {
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      ok ? resolve(img) : reject(new Error(msg));
+    };
+    img.onload  = () => img.naturalWidth ? done(true) : done(false, 'empty');
+    img.onerror = () => done(false, '图片加载失败');
+    const timer = setTimeout(() => done(false, '加载超时'), 8000);
+    img.src = url;
+  });
+}
+
+function extractDominantColor(img){
+  const canvas = document.createElement('canvas');
+  const W = canvas.width = 48, H = canvas.height = 48;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, W, H);
+  const data = ctx.getImageData(0, 0, W, H).data;
+  const buckets = new Map();
+  for(let i = 0; i < data.length; i += 4){
+    const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+    if(a < 128) continue;
+    const mx = Math.max(r,g,b), mn = Math.min(r,g,b);
+    if(mx > 246 && mn > 246) continue;   /* 近白 */
+    if(mx < 14) continue;                 /* 近黑 */
+    const key = ((r >> 5) << 10) | ((g >> 5) << 5) | (b >> 5);
+    const cur = buckets.get(key) || { r:0, g:0, b:0, n:0 };
+    cur.r += r; cur.g += g; cur.b += b; cur.n++;
+    buckets.set(key, cur);
+  }
+  let best = null;
+  for(const b of buckets.values()){
+    const r = b.r/b.n, g = b.g/b.n, bl = b.b/b.n;
+    const mx = Math.max(r,g,bl), mn = Math.min(r,g,bl);
+    const sat = mx ? (mx - mn) / mx : 0;
+    const score = b.n * (1 + sat * 2);   /* 偏好有色彩的区域 */
+    if(!best || score > best.score) best = { r, g, b:bl, score };
+  }
+  return best ? [best.r, best.g, best.b] : null;
+}
+
+function rgbToHsl(r, g, b){
+  r/=255; g/=255; b/=255;
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b);
+  const l = (mx + mn) / 2;
+  let h = 0, s = 0;
+  const d = mx - mn;
+  if(d){
+    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    if(mx === r) h = ((g - b) / d + (g < b ? 6 : 0));
+    else if(mx === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h /= 6;
+  }
+  return { h, s, l };
+}
+
+function hslToHex(h, s, l){
+  const f = n => {
+    const k = (n + h * 12) % 12;
+    const a = s * Math.min(l, 1 - l);
+    return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  };
+  return '#' + [f(0), f(8), f(4)]
+    .map(v => Math.round(v * 255).toString(16).padStart(2,'0')).join('');
+}
+
+/* 让提取出的颜色贴近内置配色风格：鲜明但不过亮，灰度色特殊处理 */
+function toStyledColor(r, g, b){
+  const { h, s, l } = rgbToHsl(r, g, b);
+  if(s < 0.12) return hslToHex(0.58, 0.08, 0.36);       /* 近灰：沉稳灰蓝 */
+  const ns = Math.max(0.52, Math.min(0.86, s));
+  const nl = Math.max(0.33, Math.min(0.56, l));
+  return hslToHex(h, ns, nl);
+}
+
+function extractColorFromIcon(){
+  const url = $('#tIconUrl').value.trim();
+  if(!url){ alert('请先设置图标 URL'); return; }
+  const btn = $('#extractColorBtn');
+  const oldText = btn.textContent;
+  btn.textContent = '提取中…'; btn.disabled = true;
+  loadImageForColor(url).then(img => {
+    let rgb = null;
+    try{ rgb = extractDominantColor(img); }catch(e){ rgb = null; }
+    if(!rgb) throw new Error('无法读取图标像素（可能是跨域限制）');
+    curColor = toStyledColor(rgb[0], rgb[1], rgb[2]);
+    renderColorRow(curColor);
+    btn.textContent = '✓ 已提取 ' + curColor;
+  }).catch(err => {
+    btn.textContent = oldText;
+    alert('无法从该图标提取颜色（跨域图标不允许读取像素）。\n'
+        + '请点击「获取网站图标」生成内嵌图标后再取色，或手动选择颜色。');
+  }).then(() => {
+    btn.disabled = false;
+  });
+}
+
+$('#tUrl').addEventListener('input', refreshIconDependentUI);
+$('#tIconUrl').addEventListener('input', refreshIconDependentUI);
+$('#fetchFaviconBtn').addEventListener('click', fetchSiteIcon);
+$('#extractColorBtn').addEventListener('click', extractColorFromIcon);
+
 function openTileModal(id){
   editingId = id;
   const t = id ? state.tiles.find(x => x.id === id) : null;
@@ -1488,6 +2110,7 @@ function openTileModal(id){
   renderIconGrid();
   renderColorRow(curColor);
   renderSizeRow(curSize);
+  refreshIconDependentUI();
 
   $('#tDelete').style.display = t ? '' : 'none';
   tileModal.classList.add('open');
@@ -1511,10 +2134,11 @@ $('#tSave').addEventListener('click', () => {
       const oldSize = t.size;
       Object.assign(t, { title, url, icon, color:curColor, size:curSize });
       if(oldSize !== curSize){
-        const size = SIZE_UNITS[curSize] || SIZE_UNITS.medium;
+        delete t.cols; delete t.rows;
+        const size = getTileSize({ size: curSize });
         const others = state.tiles.filter(x => x.id !== editingId);
         const conflict = others.some(o => {
-          const s = SIZE_UNITS[o.size] || SIZE_UNITS.medium;
+          const s = getTileSize(o);
           return t.x < o.x + s.cols && t.x + size.cols > o.x &&
                  t.y < o.y + s.rows && t.y + size.rows > o.y;
         });
